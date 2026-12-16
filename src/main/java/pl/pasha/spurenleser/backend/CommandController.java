@@ -146,6 +146,7 @@ public final class CommandController {
         Document command = new Document("id", new ObjectId().toHexString()).append("text", text)
                 .append("state", "queued").append("created_at", new Date());
         Document filter = new Document("_id", device).append("owner_id", user)
+                .append("protocol", new Document("$exists", false))
                 .append("deleting", new Document("$ne", true)).append("commands.31", new Document("$exists", false));
         if (text.equals("GET SETTINGS")) {
             filter.append("commands", new Document("$not", new Document("$elemMatch",

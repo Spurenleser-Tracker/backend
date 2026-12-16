@@ -40,6 +40,7 @@ final class InvitationMail {
         String text = switch (language) {
             case "ru" -> "Вам открывают просмотр трекера в Spurenleser. Войдите или зарегистрируйтесь с этим адресом почты и примите приглашение. Ссылка действует 7 дней. Если вы не ждали приглашения, проигнорируйте письмо.";
             case "uk" -> "Вас запрошують переглядати трекер у Spurenleser. Увійдіть або зареєструйтеся з цією адресою та прийміть запрошення. Посилання діє 7 днів. Якщо ви не очікували запрошення, проігноруйте лист.";
+            case "de" -> "Du wurdest eingeladen, einen Tracker in Spurenleser anzusehen. Melde dich mit dieser E-Mail-Adresse an oder registriere dich damit. Nimm die Einladung innerhalb von 7 Tagen an. Falls du keine Einladung erwartet hast, kannst du diese E-Mail ignorieren.";
             default -> "You are invited to view a tracker in Spurenleser. Sign in or register with this email address and accept the invitation within 7 days. If you did not expect this invitation, ignore this email.";
         };
         sender.send(message -> {
@@ -49,6 +50,7 @@ final class InvitationMail {
             helper.setSubject(switch (language) {
                 case "ru" -> "Приглашение в Spurenleser";
                 case "uk" -> "Запрошення до Spurenleser";
+                case "de" -> "Einladung zu Spurenleser";
                 default -> "Spurenleser invitation";
             });
             helper.setText(text + "\n\n" + origin + "/#invite=" + token + "\n");

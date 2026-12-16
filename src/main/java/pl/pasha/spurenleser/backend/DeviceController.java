@@ -30,11 +30,13 @@ import org.springframework.web.bind.annotation.RestController;
 public class DeviceController {
     private final Store store;
     private final AuthService auth;
+    private final TrackerEnrollment enrollment;
     private final SecureRandom random = new SecureRandom();
 
-    public DeviceController(Store store, AuthService auth) {
+    public DeviceController(Store store, AuthService auth, TrackerEnrollment enrollment) {
         this.store = store;
         this.auth = auth;
+        this.enrollment = enrollment;
     }
 
     @PostMapping("/v1/device/register")
@@ -77,6 +79,32 @@ public class DeviceController {
         return Api.response(200, Map.of("device_id", id, "claimed", claimed));
     }
 
+    @GetMapping("/v1/devices/external/models")
+    public ResponseEntity<Object> externalModels(HttpServletRequest request) {
+        auth.user(request);
+        List<Map<String, Object>> models = java.util.Arrays.stream(TrackerModel.values())
+                .map(item -> item.describe(enrollment.available(item.protocol))).toList();
+        return Api.response(200, Map.of("models", models));
+    }
+
+    @PostMapping("/v1/devices/external")
+    public ResponseEntity<Object> external(HttpServletRequest request) {
+        String user = auth.user(request);
+        auth.allow(request, "external:" + user, 20);
+        auth.allow(request, "external-ip:" + auth.clientIp(request), 60);
+        Map<String, Object> input = Api.body(request, 1024, "model", "imei", "name");
+        TrackerModel model = TrackerModel.resolve(Api.text(input, "model"));
+        String imei = Api.text(input, "imei").trim();
+        String name = Api.text(input, "name").trim();
+        if (!imei.matches("[0-9]{15}") || !validName(name)) {
+            throw Api.error(400, "invalid_external_device");
+        }
+        Document device = enrollment.add(user, model, imei, name);
+        Map<String, Object> result = deviceWithPresence(device);
+        enrollment.setup(device, result);
+        return Api.response(200, result);
+    }
+
     @GetMapping("/v1/devices")
     public ResponseEntity<Object> devices(HttpServletRequest request) {
         String user = auth.user(request);
@@ -96,6 +124,8 @@ public class DeviceController {
             if (!user.equals(row.getString("owner_id"))) {
                 result.remove("sim_phone");
                 result.put("access", "viewer");
+            } else if (row.containsKey("model")) {
+                enrollment.setup(row, result);
             }
             return result;
         }).toList();
@@ -153,7 +183,7 @@ public class DeviceController {
         }
         Document device = store.collection("devices").find(new Document("_id", id)
                 .append("deleting", new Document("$ne", true))).first();
-        if (Objects.isNull(device) || (!device.getString("owner_id").isEmpty() && !user.equals(device.getString("owner_id")))) {
+        if (Objects.isNull(device) || device.containsKey("protocol") || (!device.getString("owner_id").isEmpty() && !user.equals(device.getString("owner_id")))) {
             throw Api.error(409, "claim_unavailable");
         }
         byte[] entropy = new byte[32];
@@ -258,6 +288,10 @@ public class DeviceController {
         result.put("id", device.getString("_id"));
         result.put("name", device.getString("name"));
         result.put("created_at", device.getDate("created_at").toInstant().toString());
+        if (device.containsKey("protocol")) {
+            result.put("protocol", device.getString("protocol"));
+            result.put("model", device.getString("model"));
+        }
         String phone = device.getString("sim_phone");
         if (Objects.nonNull(phone) && !phone.isEmpty()) {
             result.put("sim_phone", phone);

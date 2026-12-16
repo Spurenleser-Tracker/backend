@@ -5,6 +5,10 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoClients;
 import com.mongodb.client.MongoDatabase;
+import java.io.DataInputStream;
+import java.io.DataOutputStream;
+import java.net.InetSocketAddress;
+import java.net.Socket;
 import java.net.URI;
 import java.net.URLEncoder;
 import java.net.http.HttpClient;
@@ -70,6 +74,7 @@ class BackendIntegrationTest {
     static void properties(DynamicPropertyRegistry registry) {
         registry.add("MONGO_URI", () -> System.getenv("TRACKER_TEST_MONGO_URI"));
         registry.add("MONGO_DATABASE", () -> DATABASE);
+        registry.add("TRACKER_TCP_HOST", () -> "gps.example.org");
     }
 
     @BeforeAll
@@ -84,6 +89,136 @@ class BackendIntegrationTest {
         database.drop();
         mongo.close();
         HTTP.close();
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private TrackerServer server;
+
+    @Test
+    void externalCatalogAndEnrollmentRequireAnAccountAndEnabledListener() throws Exception {
+        String path = "/v1/devices/external";
+        call(401, "GET", path + "/models", "", null);
+        List<Map<String, Object>> catalog = maps(call(200, "GET", path + "/models", OWNER, null).get("models"));
+        assertEquals(17, catalog.size());
+        assertTrue(catalog.stream().noneMatch(entry -> Boolean.TRUE.equals(entry.get("available"))));
+        Map<String, String> form = Map.of("model", "FMC920", "imei", "123456789012345", "name", "Car");
+        call(401, "POST", path, "", form);
+        call(409, "POST", path, OWNER, form);
+        call(400, "POST", path, OWNER, Map.of("model", "unknown", "imei", "123456789012345", "name", "Car"));
+        call(400, "POST", path, OWNER, Map.of("model", "FMC920", "imei", "12345", "name", "Car"));
+    }
+
+    @Test
+    void externalDeviceUsesAccountDestinationAndCommitsBeforeAck() throws Exception {
+        String imei = "123456789012345";
+        String add = "/v1/devices/external";
+        Map<String, String> form = Map.of("name", "Car", "model", "FMC920", "imei", imei);
+        try {
+            int first = server.listen(TrackerProtocol.TELTONIKA, new InetSocketAddress("127.0.0.1", 0));
+            server.listen(TrackerProtocol.TELTONIKA, new InetSocketAddress("127.0.0.1", 0));
+            try (Socket socket = new Socket("127.0.0.1", first)) {
+                socket.setSoTimeout(3000);
+                new DataOutputStream(socket.getOutputStream()).writeUTF(imei);
+                assertEquals(0, socket.getInputStream().read());
+            }
+            Map<String, Object> result = call(200, "POST", add, OWNER, form);
+            String id = (String) result.get("id");
+            String path = "/v1/devices/" + id;
+            int tcp = ((Number) result.get("tcp_port")).intValue();
+            assertEquals("teltonika", result.get("protocol"));
+            assertEquals("gps.example.org", result.get("tcp_host"));
+            assertTrue(((List<?>) result.get("setup_sms")).contains("  setparam 2004:gps.example.org;2005:" + tcp + ";2006:0"));
+            assertFalse(result.containsKey("imei"));
+            assertEquals(id, call(200, "POST", add, OWNER, form).get("id"));
+            Map<String, Object> other = call(200, "POST", add, OTHER, form);
+            assertFalse(other.get("tcp_port").equals(result.get("tcp_port")));
+            assertFalse(other.get("id").equals(id));
+            call(404, "GET", path + "/position", OTHER, null);
+            call(409, "POST", path + "/commands", OWNER, Map.of("text", "STATUS"));
+            try (Socket socket = new Socket("127.0.0.1", tcp);
+                    DataOutputStream out = new DataOutputStream(socket.getOutputStream());
+                    DataInputStream in = new DataInputStream(socket.getInputStream())) {
+                socket.setSoTimeout(5000);
+                out.writeUTF(imei);
+                assertEquals(1, in.read());
+                byte[] packet = TeltonikaTest.packet(true, 7);
+                for (int attempt = 0; attempt < 3; attempt++) {
+                    out.writeInt(0);
+                    out.writeInt(packet.length);
+                    out.write(packet);
+                    out.writeInt(Teltonika.crc16(packet));
+                    if (attempt == 2) {
+                        assertEquals(-1, in.read());
+                        break;
+                    }
+                    assertEquals(1, in.readInt());
+                    assertEquals(2, database.getCollection("events").countDocuments(new Document("device", id)));
+                    Map<String, Object> power = call(200, "GET", path + "/battery", OWNER, null);
+                    assertEquals(75.0, ((Map<?, ?>) power.get("data")).get("battery_percent"));
+                    assertEquals("teltonika", call(200, "GET", path + "/position", OWNER, null).get("source"));
+                    if (attempt == 1) {
+                        assertEquals(0, database.getCollection("events").countDocuments(new Document("device", other.get("id"))));
+                        call(204, "DELETE", path, OWNER, null);
+                    }
+                }
+                assertEquals(0, database.getCollection("events").countDocuments(new Document("device", id)));
+            }
+        } finally {
+            server.stop();
+        }
+    }
+
+    @Test
+    void sharingNeverExposesTheOwnerSetupOrReassignsADeletedRoute() throws Exception {
+        String add = "/v1/devices/external";
+        Map<String, String> form = Map.of("name", "Car", "model", "JM-VL03", "imei", "123456789012345");
+        try {
+            server.listen(TrackerProtocol.GT06, new InetSocketAddress("127.0.0.1", 0));
+            server.listen(TrackerProtocol.GT06, new InetSocketAddress("127.0.0.1", 0));
+            Map<String, Object> device = call(200, "POST", add, OWNER, form);
+            String base = "/v1/devices/" + device.get("id");
+            Map<String, Object> invite = call(201, "POST", base + "/shares", OWNER, Map.of("email", "other@example.test"));
+            call(200, "POST", "/v1/invitations/accept", OTHER, Map.of("token", invite.get("token")));
+            Map<String, Object> viewer = maps(call(200, "GET", "/v1/devices", OTHER, null).get("devices")).getFirst();
+            assertEquals("viewer", viewer.get("access"));
+            for (String field : List.of("tcp_host", "tcp_port", "setup_sms", "imei", "external_key")) {
+                assertFalse(viewer.containsKey(field));
+            }
+            Map<String, Object> owner = maps(call(200, "GET", "/v1/devices", OWNER, null).get("devices")).getFirst();
+            assertEquals(device.get("setup_sms"), owner.get("setup_sms"));
+            call(204, "DELETE", base, OWNER, null);
+            assertFalse(device.get("tcp_port").equals(call(200, "POST", add, OTHER, form).get("tcp_port")));
+            Map<String, Object> restored = call(200, "POST", add, OWNER, form);
+            assertEquals(device.get("tcp_port"), restored.get("tcp_port"));
+            assertFalse(device.get("id").equals(restored.get("id")));
+        } finally {
+            server.stop();
+        }
+    }
+
+    @Test
+    void otherProtocolsDeliverPositionsAndKeepIdentitiesSeparate() throws Exception {
+        try {
+            for (TrackerProtocol protocol : List.of(TrackerProtocol.GT06, TrackerProtocol.RUPTELA)) {
+                int tcp = server.listen(protocol, new InetSocketAddress("127.0.0.1", 0));
+                String model = protocol == TrackerProtocol.GT06 ? "GT06N" : "Eco5";
+                Map<String, Object> result = call(200, "POST", "/v1/devices/external", OWNER,
+                        Map.of("name", protocol.id(), "imei", "123456789012345", "model", model));
+                String id = (String) result.get("id");
+                assertEquals(tcp, result.get("tcp_port"));
+                try (Socket socket = new Socket("127.0.0.1", tcp)) {
+                    socket.setSoTimeout(5000);
+                    boolean gt = protocol == TrackerProtocol.GT06;
+                    String packet = gt ? Gt06Test.LOGIN + Gt06Test.LOCATION + Gt06Test.HEARTBEAT : RuptelaTest.STANDARD;
+                    socket.getOutputStream().write(HexFormat.of().parseHex(packet));
+                    String expected = gt ? "787805010001d9dc0d0a787805130002db6a0d0a" : "0002640113bc";
+                    assertEquals(expected, HexFormat.of().formatHex(socket.getInputStream().readNBytes(expected.length() / 2)));
+                    assertEquals(protocol.id(), call(200, "GET", "/v1/devices/" + id + "/position", OWNER, null).get("source"));
+                }
+            }
+        } finally {
+            server.stop();
+        }
     }
 
     @BeforeEach
@@ -601,6 +736,48 @@ class BackendIntegrationTest {
         data.put("latitude", latitude);
         data.put("speed_kmh", speed);
         return event;
+    }
+
+    @Test
+    void tCallKeepsRawFixesAndPaginatesAcrossNoiseAndDeparture() throws Exception {
+        Provisioned device = ownedDevice("000000000001");
+        database.getCollection("devices").updateOne(new Document("_id", device.id()),
+                new Document("$set", new Document("firmware.board_id", TCallHistory.BOARD)));
+        Instant start = Instant.now().minusSeconds(3600);
+        call(200, "POST", "/v1/telemetry", device.token(), batch(
+                fix(device.id(), 1, start, 50, 0), fix(device.id(), 2, start.plusSeconds(60), 50, 0),
+                fix(device.id(), 3, start.plusSeconds(120), 50, 0), fix(device.id(), 4, start.plusSeconds(180), 50, 0),
+                fix(device.id(), 5, start.plusSeconds(190), 50.0012, 70), fix(device.id(), 6, start.plusSeconds(200), 50.0015, 58),
+                fix(device.id(), 7, start.plusSeconds(210), 50.0001, 16), fix(device.id(), 8, start.plusSeconds(220), 50.0011, 0),
+                fix(device.id(), 9, start.plusSeconds(230), 50.0012, 0), fix(device.id(), 10, start.plusSeconds(240), 50.0013, 0),
+                fix(device.id(), 11, start.plusSeconds(250), 50, 0), fix(device.id(), 12, start.plusSeconds(2100), 50, 0)));
+        String path = "/v1/devices/" + device.id() + "/history?from=" + encode(start.minusSeconds(1).toString())
+                + "&to=" + encode(start.plusSeconds(3600).toString());
+        List<Map<String, Object>> route = maps(call(200, "GET", path, OWNER, null).get("events"));
+        assertEquals(List.of(1, 7, 8, 9, 10, 11, 12), route.stream().map(event -> event.get("seq")).toList());
+        assertEquals(route.getFirst().get("event_id"), map(route.get(1).get("stop")).get("first"));
+        assertEquals(0, map(route.get(1).get("data")).get("speed_kmh"));
+        assertEquals(50.0, map(route.get(1).get("data")).get("latitude"));
+        Map<String, Object> summary = call(200, "GET", path + "&limit=1&parking=1", OWNER, null);
+        assertEquals(1, maps(summary.get("events")).size());
+        Map<String, Object> spot = maps(summary.get("parking")).getFirst();
+        assertEquals(210000, spot.get("total_ms"));
+        assertEquals(route.get(1).get("event_id"), maps(spot.get("visits")).getFirst().get("event_id"));
+        for (int limit : List.of(1, 2, 3)) {
+            List<Map<String, Object>> paged = new ArrayList<>();
+            String cursor = "";
+            do {
+                Map<String, Object> page = call(200, "GET", path + "&limit=" + limit + "&cursor=" + cursor, OWNER, null);
+                assertFalse(page.containsKey("parking"));
+                paged.addAll(maps(page.get("events")));
+                assertTrue(paged.size() <= route.size());
+                cursor = (String) page.get("next_cursor");
+            } while (!cursor.isEmpty());
+            assertEquals(route, paged);
+        }
+        List<Map<String, Object>> raw = maps(call(200, "GET", path + "&view=raw", OWNER, null).get("events"));
+        assertEquals(12, raw.size());
+        assertEquals(70.0, map(raw.get(4).get("data")).get("speed_kmh"));
     }
 
     @Test

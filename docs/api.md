@@ -19,6 +19,8 @@ SHA-256 hashes. The API checks the 24-hour session expiry on each request. Passw
 | `POST /v1/auth/logout` | User | Revokes this session, 204 |
 | `GET /v1/devices?after=...` | User | Own devices, up to 100; `next_cursor` goes into `after` |
 | `POST /v1/device/register` | Board-generated device token | `{ "device_id": "<12hex>", "claim_code": "claim_<32hex>" }` → `device_id`, `claimed`; idempotent, conflict-safe initial registration |
+| `GET /v1/devices/external/models` | User | [External tracker catalog](external-trackers.md), availability, identification SMS and manuals |
+| `POST /v1/devices/external` | User | `{ "model": "FMC920", "imei": "123456789012345", "name": "Car" }` returns the owner’s device, TCP destination and setup messages |
 | `POST /v1/devices/claim` | User | `{ "device_id": "...", "claim_code": "...", "name": "..." }` |
 | `POST /v1/devices/{id}/name` | Owner | `{ "name": "..." }` returns updated device metadata |
 | `POST /v1/telemetry` | Device | `{ "events": [...] }` → `accepted` event IDs |
@@ -94,6 +96,38 @@ A 409 requires investigating the conflicting event.
 latest position from the indexed event journal and orders historical uploads
 by event time.
 
+## Parking in history
+
+Add `parking=1` on the first page to receive a `parking` array for the
+entire requested range and view. Subsequent pages omit the summary.
+Each spot has `latitude`, `longitude`, `visit_count`, `total_ms` and
+chronological `visits` with `event_id` (last position), `from`, `to` and
+`duration_ms`. Resolve IDs after loading all pages. Stops shorter than
+three minutes are excluded. When the start is unavailable, `from`, duration
+and spot total are null. Visits within 30 m of a spot's first visit share
+its marker. The first matching spot wins.
+
+## T-Call history
+
+Once the device reports board ID `lilygo_t_call_a7670_v1_0`, the server
+retains uploaded positions and smooths history at read time. Add `view=raw`
+to each history request for the original stored positions. Points discarded
+by earlier compaction or by the device cannot be recovered. The latest
+position endpoint continues to return the latest stored event.
+
+The default history view represents a stop with its first and last events
+at the median center of the initial three-minute window. Both endpoints
+must fall within 30 m. At least 80% of fixes must be within 30 m, relaxed
+to 40 m for windows with at least ten fixes and at least five HDOP values
+of 1.5 or higher. The final event
+references the first via `stop.first`. Short excursions that return within
+40 m are folded into the stop. Sustained departures, outward progress and
+repeated fixes beyond 100 m preserve the route. An unconfirmed departure
+at the end of the range remains visible. Gaps over 15 minutes break a stop
+unless an existing compaction marker links the endpoints. Select the same
+time range and view for each page. The filter only uses observations in
+that range, so clipping a stop may change its classification.
+
 ## Battery telemetry
 
 `GET /v1/devices/{device}/battery` returns the latest battery event for the owner
@@ -118,7 +152,7 @@ Firmware endpoints are covered in [the OTA API guide](../firmware/README.md#devi
 
 `GET /v1/operators` is public and returns `version`, `verified_at` and `profiles`.
 Each profile has a stable `id`, ISO country code, name, APN, username, password,
-source URL and note. Optional `notes` contains localized `en`, `ru`, and `uk`
+source URL and note. Optional `notes` contains localized `en`, `ru`, `uk`, and `de`
 notes; `note` remains the legacy fallback. Empty credentials mean clear previous values. The shared
 catalog lives in `src/main/resources/operators.json`. Version `2026-12-09.3`
 contains 88 selected internet profiles across all 27 EU countries and Ukraine,
@@ -219,7 +253,7 @@ remain owner-only. WebSocket changes notify viewers to refresh authorized data.
 - GET /v1/devices/{device}/shares returns smtp availability and shares with id,
   email, status (pending, expired, active) and expires_at for invitations.
 - POST /v1/devices/{device}/shares accepts email, send (boolean) and language
-  (en, ru or uk). With send=true the server mails the invitation and omits the
+  (en, ru, uk or de). With send=true the server mails the invitation and omits the
   token from the 201 response. Otherwise the response includes a one-time token.
   A duplicate address or a full list (100 rows) returns 409. Remove expired or
   unwanted invitations before reissuing. Mail failure invalidates the pending
