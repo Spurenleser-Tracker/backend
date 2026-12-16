@@ -19,7 +19,7 @@ jobs:
           cache-dependency-path: pom.xml
       - name: Start disposable replica set
         run: |
-          docker run -d --name spurenleser-test-mongo --tmpfs /data/db --tmpfs /data/configdb -p 127.0.0.1:27129:27017 mongo:7@sha256:1f995ad6fdb93244a1addab1b58f934a0bc2f5643c38e02f5e9d7f0c7d227a7b --replSet rs0 --bind_ip_all
+          docker run -d --name spurenleser-test-mongo --tmpfs /data/db --tmpfs /data/configdb -p 127.0.0.1:27129:27017 mirror.gcr.io/library/mongo:7@sha256:1f995ad6fdb93244a1addab1b58f934a0bc2f5643c38e02f5e9d7f0c7d227a7b --replSet rs0 --bind_ip_all
           for i in $(seq 1 30); do
             if docker exec spurenleser-test-mongo mongosh --quiet --eval 'quit(db.adminCommand({ping:1}).ok ? 0 : 1)'; then break; fi
             sleep 1
@@ -36,7 +36,7 @@ jobs:
         env:
           TRACKER_TEST_MONGO_URI: mongodb://127.0.0.1:27129/?replicaSet=rs0&directConnection=true
       - run: mvn -B -DskipTests package
-      - run: docker build -t tracker-api:ci .
+      - run: docker build --build-arg IMAGE_PREFIX=mirror.gcr.io/library/ -t tracker-api:ci .
       - name: Remove disposable database
         if: always()
         run: docker rm -f spurenleser-test-mongo || true

@@ -47,6 +47,8 @@ public class Store implements AutoCloseable {
         collection("users").createIndex(new Document("google_sub", 1), new IndexOptions().unique(true)
                 .partialFilterExpression(new Document("google_sub", new Document("$type", "string"))));
         collection("devices").createIndex(new Document("token_hash", 1), new IndexOptions().unique(true));
+        collection("tracker_routes").createIndex(new Document("binding", 1), new IndexOptions().unique(true));
+        collection("devices").createIndex(new Document("external_key", 1), new IndexOptions().unique(true).sparse(true));
         collection("devices").createIndex(new Document("owner_id", 1).append("_id", 1));
         collection("devices").createIndex(new Document("shares.user", 1).append("_id", 1));
         collection("devices").createIndex(new Document("shares.hash", 1));

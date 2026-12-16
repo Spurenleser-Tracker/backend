@@ -1,0 +1,217 @@
+{
+  "profiles": {
+    "teltonika": {
+      "protocol": "teltonika",
+      "querySms": "  getver",
+      "steps": [
+        {
+          "kind": "READ",
+          "command": "  getparam 2004;2005;2006"
+        },
+        {
+          "kind": "APN",
+          "command": "  setparam 2001:{apn}"
+        },
+        {
+          "kind": "SERVER",
+          "command": "  setparam 2004:{host};2005:{port};2006:0"
+        },
+        {
+          "kind": "VERIFY",
+          "command": "  getparam 2004;2005;2006"
+        }
+      ]
+    },
+    "teltonika-single": {
+      "protocol": "teltonika",
+      "querySms": "  getver",
+      "steps": [
+        {
+          "kind": "READ",
+          "command": "  getparam 2004"
+        },
+        {
+          "kind": "READ",
+          "command": "  getparam 2005"
+        },
+        {
+          "kind": "READ",
+          "command": "  getparam 2006"
+        },
+        {
+          "kind": "APN",
+          "command": "  setparam 2001:{apn}"
+        },
+        {
+          "kind": "SERVER",
+          "command": "  setparam 2004:{host};2005:{port};2006:0"
+        },
+        {
+          "kind": "VERIFY",
+          "command": "  getparam 2004"
+        },
+        {
+          "kind": "VERIFY",
+          "command": "  getparam 2005"
+        },
+        {
+          "kind": "VERIFY",
+          "command": "  getparam 2006"
+        }
+      ]
+    },
+    "gt06": {
+      "protocol": "gt06",
+      "querySms": "PARAM#",
+      "steps": [
+        {
+          "kind": "READ",
+          "command": "GPRSSET#"
+        },
+        {
+          "kind": "APN",
+          "command": "APN,{apn}#"
+        },
+        {
+          "kind": "SERVER",
+          "command": "SERVER,{address_mode},{host},{port},0#"
+        },
+        {
+          "kind": "VERIFY",
+          "command": "GPRSSET#"
+        }
+      ]
+    },
+    "ruptela": {
+      "protocol": "ruptela",
+      "querySms": " imei",
+      "steps": [],
+      "ipv4Steps": [
+        {
+          "kind": "READ",
+          "command": " getapn"
+        },
+        {
+          "kind": "SERVER",
+          "command": " setconnection *old*,*old*,*old*,TCP,{host},{port},*old*,*old*"
+        },
+        {
+          "kind": "VERIFY",
+          "command": " getapn"
+        }
+      ]
+    }
+  },
+  "models": [
+    {
+      "model": "FMC920",
+      "brand": "Teltonika",
+      "profile": "teltonika",
+      "manualUrl": "https://wiki.teltonika-gps.com/view/FMC920_First_Start"
+    },
+    {
+      "model": "FMC130",
+      "brand": "Teltonika",
+      "profile": "teltonika",
+      "manualUrl": "https://wiki.teltonika-gps.com/view/FMC130_First_Start"
+    },
+    {
+      "model": "FMC125",
+      "brand": "Teltonika",
+      "profile": "teltonika",
+      "manualUrl": "https://wiki.teltonika-gps.com/view/FMC125_First_Start"
+    },
+    {
+      "model": "FMC150",
+      "brand": "Teltonika",
+      "profile": "teltonika",
+      "manualUrl": "https://wiki.teltonika-gps.com/view/FMC150_First_Start"
+    },
+    {
+      "model": "FMC650",
+      "brand": "Teltonika",
+      "profile": "teltonika-single",
+      "manualUrl": "https://wiki.teltonika-gps.com/view/FMC650_First_Start"
+    },
+    {
+      "model": "FMC003",
+      "brand": "Teltonika",
+      "profile": "teltonika",
+      "manualUrl": "https://wiki.teltonika-gps.com/view/FMC003_First_Start"
+    },
+    {
+      "model": "FMC230",
+      "brand": "Teltonika",
+      "profile": "teltonika",
+      "manualUrl": "https://wiki.teltonika-gps.com/view/FMC230_First_Start"
+    },
+    {
+      "model": "FMC880",
+      "brand": "Teltonika",
+      "profile": "teltonika",
+      "manualUrl": "https://wiki.teltonika-gps.com/view/FMC880_First_Start"
+    },
+    {
+      "model": "FMC234",
+      "brand": "Teltonika",
+      "profile": "teltonika",
+      "manualUrl": "https://wiki.teltonika-gps.com/view/FMC234_First_Start"
+    },
+    {
+      "model": "TAT240",
+      "brand": "Teltonika",
+      "profile": "teltonika",
+      "manualUrl": "https://wiki.teltonika-gps.com/view/TAT240_First_Start",
+      "hint": "wake_window"
+    },
+    {
+      "model": "FMB920",
+      "brand": "Teltonika",
+      "profile": "teltonika",
+      "manualUrl": "https://wiki.teltonika-gps.com/view/FMB920_First_Start",
+      "hint": "2g"
+    },
+    {
+      "model": "FMB125",
+      "brand": "Teltonika",
+      "profile": "teltonika",
+      "manualUrl": "https://wiki.teltonika-gps.com/view/FMB125_First_Start",
+      "hint": "2g"
+    },
+    {
+      "model": "FMB120",
+      "brand": "Teltonika",
+      "profile": "teltonika",
+      "manualUrl": "https://wiki.teltonika-gps.com/view/FMB120_First_Start",
+      "hint": "2g"
+    },
+    {
+      "model": "FMB130",
+      "brand": "Teltonika",
+      "profile": "teltonika",
+      "manualUrl": "https://wiki.teltonika-gps.com/view/FMB130_First_Start",
+      "hint": "2g"
+    },
+    {
+      "model": "GT06N",
+      "brand": "Concox",
+      "profile": "gt06",
+      "manualUrl": "https://www.manualslib.com/manual/922101/Concox-Gt06n.html?page=9",
+      "hint": "authorized_utc"
+    },
+    {
+      "model": "JM-VL03",
+      "brand": "Jimi IoT",
+      "profile": "gt06",
+      "manualUrl": "https://manuals.plus/m/4c26307648ebbcf70ad0d2d6f2a2746cf380cf10aa154c6f3554c49dc78eb944",
+      "hint": "authorized_utc"
+    },
+    {
+      "model": "Eco5",
+      "brand": "Ruptela",
+      "profile": "ruptela",
+      "manualUrl": "https://doc.ruptela.com/resources/Storage/tracking-devices-publication/PDF/Device%20Center%20User%20Manual.pdf#page=27",
+      "hint": "device_center"
+    }
+  ]
+}

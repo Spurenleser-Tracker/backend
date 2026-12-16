@@ -3,11 +3,8 @@ package pl.pasha.spurenleser.backend;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.mongodb.MongoException;
-import com.mongodb.client.ClientSession;
-import com.mongodb.client.model.UpdateOneModel;
-import com.mongodb.client.model.UpdateOptions;
-import com.mongodb.client.model.WriteModel;
+import com.mongodb.client.FindIterable;
+import com.mongodb.client.MongoCursor;
 import jakarta.servlet.http.HttpServletRequest;
 import java.math.BigInteger;
 import java.nio.charset.StandardCharsets;
@@ -75,31 +72,7 @@ public final class TelemetryController {
                 throw Api.error(409, "event_identity_conflict");
             }
         }
-        List<WriteModel<Document>> writes = new ArrayList<>();
-        for (Document event : events.values()) {
-            writes.add(new UpdateOneModel<>(new Document("_id", event.get("_id")).append("hash", event.get("hash")),
-                    new Document("$setOnInsert", event), new UpdateOptions().upsert(true)));
-        }
-        try (ClientSession session = store.client.startSession()) {
-            session.withTransaction(() -> {
-                Document filter = new Document("_id", device.get("_id"))
-                        .append("token_hash", device.get("token_hash")).append("deleting", new Document("$ne", true));
-                if (store.collection("devices").updateOne(session, filter,
-                        new Document("$inc", new Document("write_revision", 1))).getMatchedCount() == 0) {
-                    throw Api.error(401, "device_authentication_required");
-                }
-                store.collection("events").bulkWrite(session, writes);
-                SettingsSnapshots.ingest(store, session, filter, events.values());
-                StopCompaction.ingest(store, session, device.getString("_id"), events.values());
-                return true;
-            });
-        } catch (MongoException exception) {
-            if (exception.getCode() == 11000 || exception instanceof com.mongodb.MongoBulkWriteException bulk
-                    && bulk.getWriteErrors().stream().anyMatch(error -> error.getCode() == 11000)) {
-                throw Api.error(409, "event_identity_conflict");
-            }
-            throw exception;
-        }
+        TelemetryService.save(store, device, events.values());
         return Api.response(200, Map.of("accepted", new ArrayList<>(events.keySet())));
     }
 
@@ -284,6 +257,7 @@ public final class TelemetryController {
         }
         Document filter = new Document("device", device).append("type", "position")
                 .append("recorded_at", new Document("$gte", Date.from(from)).append("$lt", Date.from(to)));
+        String resume = "";
         String cursor = request.getParameter("cursor");
         if (Objects.nonNull(cursor) && !cursor.isEmpty()) {
             try {
@@ -298,24 +272,66 @@ public final class TelemetryController {
                         || at.equals(Instant.parse("0001-01-01T00:00:00Z"))) {
                     throw new IllegalArgumentException();
                 }
+                // A page may end between the two endpoints of a stop, even with limit=1.
+                if (Boolean.TRUE.equals(decoded.get("resume_stop"))) {
+                    resume = device + ":" + boot + ":" + sequence;
+                }
                 filter.append("$or", List.of(new Document("recorded_at", new Document("$gt", Date.from(at))),
                         new Document("recorded_at", Date.from(at)).append("boot", new Document("$gt", boot)),
-                        new Document("recorded_at", Date.from(at)).append("boot", boot).append("seq", new Document("$gt", sequence))));
+                        new Document("recorded_at", Date.from(at)).append("boot", boot).append("seq", new Document(resume.isEmpty() ? "$gt" : "$gte", sequence))));
             } catch (Exception exception) {
                 throw Api.error(400, "invalid_cursor");
             }
         }
-        List<Document> items = store.collection("events").find(filter)
-                .sort(new Document("recorded_at", 1).append("boot", 1).append("seq", 1)).limit(limit + 1).into(new ArrayList<>());
+        boolean smooth = !"raw".equals(request.getParameter("view")) && Objects.nonNull(store.collection("devices")
+                .find(new Document("_id", device).append("firmware.board_id", TCallHistory.BOARD)).projection(new Document("_id", 1)).first());
+        if (!smooth && !resume.isEmpty()) {
+            throw Api.error(400, "invalid_cursor");
+        }
+        FindIterable<Document> query = store.collection("events").find(filter)
+                .sort(new Document("recorded_at", 1).append("boot", 1).append("seq", 1));
+        ParkingGroups parking = "1".equals(request.getParameter("parking")) && (Objects.isNull(cursor) || cursor.isEmpty())
+                ? new ParkingGroups() : null;
+        List<Document> items;
+        if (smooth) {
+            try (MongoCursor<Document> rows = query.batchSize(500).iterator()) {
+                items = TCallHistory.page(rows, limit, resume, parking);
+            }
+        } else if (Objects.nonNull(parking)) {
+            items = new ArrayList<>();
+            try (MongoCursor<Document> rows = query.batchSize(500).iterator()) {
+                while (rows.hasNext()) {
+                    Document event = rows.next();
+                    parking.accept(event);
+                    if (items.size() <= limit) {
+                        items.add(event);
+                    }
+                }
+            }
+        } else {
+            items = query.limit(limit + 1).into(new ArrayList<>());
+        }
         String next = "";
         if (items.size() > limit) {
+            Document following = items.get(limit);
             items = new ArrayList<>(items.subList(0, limit));
             Document last = items.getLast();
-            Map<String, Object> nextCursor = Map.of("device", device, "at", last.getDate("recorded_at").toInstant().toString(),
-                    "boot", last.getString("boot"), "seq", last.get("seq"));
+            boolean split = smooth && last.getString("_id").equals(following.getEmbedded(List.of("stop", "first"), String.class));
+            Map<String, Object> nextCursor = new LinkedHashMap<>();
+            nextCursor.put("device", device);
+            nextCursor.put("at", last.getDate("recorded_at").toInstant().toString());
+            nextCursor.put("boot", last.getString("boot"));
+            nextCursor.put("seq", last.get("seq"));
+            if (split) {
+                nextCursor.put("resume_stop", true);
+            }
             next = Base64.getUrlEncoder().withoutPadding().encodeToString(Api.json(nextCursor).getBytes(StandardCharsets.UTF_8));
         }
-        return Api.response(200, Map.of("events", items.stream().map(event -> visibleEvent(event, viewer)).toList(), "next_cursor", next));
+        Document response = new Document("events", items.stream().map(event -> visibleEvent(event, viewer)).toList()).append("next_cursor", next);
+        if (Objects.nonNull(parking)) {
+            response.put("parking", parking.finish());
+        }
+        return Api.response(200, response);
     }
 
     @DeleteMapping("/v1/devices/{device}")

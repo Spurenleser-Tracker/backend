@@ -11,13 +11,54 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
 import java.util.Base64;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.bson.Document;
 
 class TelemetryValidationTest {
+    @Test
+    void parkingGroupsUseFixedAnchorsAndKeepVisits() {
+        ParkingGroups groups = new ParkingGroups();
+        int i = 0;
+        for (double latitude : List.of(50.0, 50.0002, 50.0004, 50.0)) {
+            String id = "start" + i;
+            groups.accept(new Document("_id", id).append("recorded_at", new Date(i * 500_000L)));
+            groups.accept(new Document("_id", "end" + i).append("recorded_at", new Date(i * 500_000L + (i == 3 ? 179_999 : 180_000)))
+                    .append("stop", new Document("first", id).append("latitude", latitude).append("longitude", 20.0)));
+            i++;
+        }
+        List<Document> spots = groups.finish();
+        assertEquals(2, spots.size());
+        assertEquals(2, spots.getFirst().getInteger("visit_count"));
+        assertEquals(360_000L, spots.getFirst().getLong("total_ms"));
+        assertEquals("end1", spots.getFirst().getList("visits", Document.class).getLast().getString("event_id"));
+    }
+
+    @Test
+    void noisyStopNeedsRepeatedPoorGeometryAndNearbyEndpoints() {
+        List<Document> fixes = new ArrayList<>();
+        for (int i = 0; i < 10; i++) {
+            double latitude = i >= 3 && i <= 5 ? 50.00032 : 50.0;
+            Document data = new Document("latitude", latitude).append("longitude", 20.0);
+            fixes.add(new Document("_id", "fix-" + i).append("recorded_at", new Date(i * 20000L)).append("data", data));
+        }
+        assertEquals(10, TCallHistory.page(fixes.iterator(), 10, "").size());
+        for (int i = 0; i < 4; i++) {
+            fixes.get(i).get("data", Document.class).put("hdop", 2.0);
+        }
+        assertEquals(10, TCallHistory.page(fixes.iterator(), 10, "").size());
+        fixes.get(4).get("data", Document.class).put("hdop", 1.5);
+        List<Document> stop = TCallHistory.page(fixes.iterator(), 10, "");
+        assertEquals(2, stop.size());
+        assertEquals("fix-0", stop.getLast().get("stop", Document.class).get("first"));
+        fixes.getLast().get("data", Document.class).put("latitude", 50.00032);
+        assertEquals(10, TCallHistory.page(fixes.iterator(), 10, "").size());
+    }
+
     @Test
     void futureDiagnosticClockDoesNotBlockTelemetryAndOriginalTimeRemainsAuditable() {
         Instant now = Instant.parse("2026-12-09T12:00:00Z");

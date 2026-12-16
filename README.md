@@ -17,6 +17,7 @@ development uses JDK 25 and Maven 3.9 or later.
 | --- | --- |
 | [Run and test the backend](docs/development.md) | First startup, configuration, local builds, test replica set and synthetic uploads. |
 | [API and telemetry](docs/api.md) | Endpoint reference, authentication, event format, pagination, battery status and diagnostics. |
+| [External GPS trackers](docs/external-trackers.md) | TCP listeners, supported messages, provisioning and network isolation. |
 | [Accounts and device lifecycle](docs/accounts-and-devices.md) | Google and password sign-in, device provisioning, Bluetooth claims, commands, settings, SMS and deletion. |
 | [OTA release publication](firmware/README.md) | Board profiles, artifact signing and publishing, device API and release compatibility. |
 | [Deploy and operate the backend](docs/deployment.md) | Compose deployment, TLS, persistent storage, backup boundaries and guest recovery. |

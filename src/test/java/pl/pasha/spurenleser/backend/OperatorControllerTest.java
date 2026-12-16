@@ -1,6 +1,7 @@
 package pl.pasha.spurenleser.backend;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -17,7 +18,8 @@ class OperatorControllerTest {
                 catalog.getList("profiles", Document.class).stream().map(p -> p.getString("country"))
                         .collect(Collectors.toSet()));
         for (Document entry : catalog.getList("profiles", Document.class)) {
-            assertEquals(Set.of("en", "ru", "uk"), entry.get("notes", Document.class).keySet());
+            assertEquals(Set.of("en", "ru", "uk", "de"), entry.get("notes", Document.class).keySet());
+            assertFalse(entry.get("notes", Document.class).getString("de").isBlank());
             assertEquals(entry.getString("note"), entry.get("notes", Document.class).getString("ru"));
         }
         Document profile = catalog.getList("profiles", Document.class).getFirst();
