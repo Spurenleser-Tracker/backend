@@ -24,4 +24,4 @@ development uses JDK 25 and Maven 3.9 or later.
 [Project overview and hardware](https://github.com/Spurenleser-Tracker/spurenleser) ·
 [Android app](https://github.com/Spurenleser-Tracker/android) ·
 [Tracker firmware](https://github.com/Spurenleser-Tracker/firmware) ·
-[Project board](https://github.com/orgs/Spurenleser-Tracker/projects/1)
+[Issues](https://github.com/Spurenleser-Tracker/backend/issues)
