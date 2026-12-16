@@ -21,7 +21,7 @@ development uses JDK 25 and Maven 3.9 or later.
 | [OTA release publication](firmware/README.md) | Board profiles, artifact signing and publishing, device API and release compatibility. |
 | [Deploy and operate the backend](docs/deployment.md) | Compose deployment, TLS, persistent storage, backup boundaries and guest recovery. |
 
-[Project overview and hardware](https://github.com/matviienkop/spurenleser) ·
-[Android app](https://github.com/matviienkop/spurenleser-android-client) ·
-[Tracker firmware](https://github.com/matviienkop/spurenleser-firmware) ·
-[Project board](https://github.com/users/matviienkop/projects/2)
+[Project overview and hardware](https://github.com/Spurenleser-Tracker/spurenleser) ·
+[Android app](https://github.com/Spurenleser-Tracker/android) ·
+[Tracker firmware](https://github.com/Spurenleser-Tracker/firmware) ·
+[Issues](https://github.com/Spurenleser-Tracker/backend/issues)
