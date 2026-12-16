@@ -82,7 +82,7 @@ without changing the device metadata.
 
 To prepare a clean device, run `tracker-admin` and save its JSON outside the
 checkout with mode 0600. Use the ESP-IDF Python environment to run the
-[firmware NVS provisioning tool](https://github.com/matviienkop/spurenleser-firmware/blob/main/tools/prepare_cloud_nvs.py).
+[firmware NVS provisioning tool](https://github.com/Spurenleser-Tracker/firmware/blob/main/tools/prepare_cloud_nvs.py).
 Keep the generated NVS seed, provisioning JSON, flash backups and token
 hashes private. A stored token hash can also generate a Bluetooth claim proof.
 

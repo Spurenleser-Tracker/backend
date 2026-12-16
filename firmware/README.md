@@ -6,7 +6,7 @@ The publisher requires Python 3, OpenSSL and an ESP-IDF application binary.
 [The board registry](boards.json) lists the supported hardware revisions and
 their chip, partition layout and ESP-IDF project names. Add a profile and use
 its matching firmware project when introducing a board. See the [firmware build
-instructions](https://github.com/matviienkop/spurenleser-firmware).
+instructions](https://github.com/Spurenleser-Tracker/firmware).
 
 ## Publish a release
 
