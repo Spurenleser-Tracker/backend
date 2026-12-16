@@ -4,7 +4,7 @@
 
 ## Homelab deployment
 
-The backend runs one API container and one MongoDB replica-set member. The
+The homelab runs the React SPA in nginx, one API container and one MongoDB replica-set member. The
 member supports transactions. Recovery from host or disk failure depends on
 backups kept off the host.
 
@@ -16,7 +16,7 @@ private deployment environment. Generate host-specific MongoDB credentials with
 keyfile for an existing database. Keep the environment file mode 0600 and the
 MongoDB keyfile mode 0400 and owned by UID 999.
 
-Publish the API on the LAN address used by the reverse proxy. Keep MongoDB on
+Publish the API on LAN port 18088 and the web container on port 18888. Caddy routes `/v1`, `/v1/*`, `/healthz` and `/readyz` directly to the API, and all other paths to the SPA at https://tracker.pmat.pp.ua. Build the web image with `docker build -t tracker-web:20261209 ../web-app` and transfer it alongside the API image. Keep MongoDB on
 the private Compose network. Terminate public HTTPS at Caddy and use
 [the site block](../deploy/tracker.caddy) as a reference. Set
 `TRUSTED_PROXY_IP` to the actual Caddy peer and configure Caddy to overwrite
@@ -26,7 +26,7 @@ settings and SMS contents out of logs.
 Build and transfer the API image with `docker save` and `docker load` when the
 deployment has no registry. Update the Compose and support files while
 preserving the private `.env` symlink. From the deployment directory run
-`docker compose up -d --no-build --no-deps api`. Verify HTTPS `/readyz` and
+`docker compose up -d --no-build --no-deps api web`. Verify HTTPS `/readyz` and
 authenticated history access. Retain the previous image if an application
 rollback is needed. Roll back the API image against the existing database.
 
@@ -46,6 +46,7 @@ bind-mounted data.
 | `secrets/` | Private Compose environment and replica-set keyfile. |
 | `firmware/` | OTA catalog and binaries, mounted read-only inside the API container. |
 | `tracker-api-image.tar` | Saved API image for recovery. Refresh after deployment. |
+| `tracker-web-image.tar` | Saved frontend image for recovery. Refresh after deployment. |
 | `lxc.conf` | Guest configuration reference. Preserve the network MAC for its DHCP reservation. |
 
 The homelab override sets `create_host_path: false` so missing source
@@ -65,7 +66,8 @@ requires the persistent mount.
    `/srv/tracker/mongo/WiredTiger` and `/srv/tracker/secrets/backend.env`.
 5. Restore the deployment symlinks and install the Docker systemd drop-in.
    Reload systemd with `systemctl daemon-reload`.
-6. Run `docker load -i /srv/tracker/tracker-api-image.tar` and then
+6. Run `docker load -i /srv/tracker/tracker-api-image.tar` and
+   `docker load -i /srv/tracker/tracker-web-image.tar`, then
    `docker compose up -d --no-build --wait` from `/opt/tracker`.
 7. Verify HTTPS `/readyz` and authenticated history access.
 
@@ -84,3 +86,16 @@ deployment.
 The homelab deployment has no automated off-host backups or redundant MongoDB
 members. The service uses a single database with indexes and transactions.
 Production capacity has not been measured.
+
+## Invitation email
+
+The homelab Compose override loads the optional file
+`/srv/tracker/secrets/spurenleser-smtp.env`.
+Keep it outside version control with permissions 0600. Set SMTP_HOST,
+SMTP_PORT (587 by default), SMTP_USERNAME, SMTP_PASSWORD and SMTP_FROM.
+TRACKER_PUBLIC_ORIGIN defaults to https://tracker.pmat.pp.ua and must be an
+HTTPS origin without a trailing slash. The sender requires STARTTLS and
+certificate verification. Use a send-only credential. Recreate the API
+container after changing the file. With no SMTP configuration owners can
+still create and share links manually. Never log invitation URLs or include
+real SMTP credentials in client builds or example files.

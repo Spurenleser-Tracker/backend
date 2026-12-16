@@ -21,7 +21,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 public final class CommandController {
-    private static final Set<String> READS = Set.of("STATUS", "LOC", "GET CONFIG", "GET NETWORK", "GET PHONES", "GET SETTINGS");
+    private static final Set<String> READS = Set.of("STATUS", "LOC", "GET CONFIG", "GET NETWORK", "GET PHONES", "GET SETTINGS",
+            "GET TIMING");
     private final Store store;
     private final AuthService auth;
 
@@ -81,7 +82,7 @@ public final class CommandController {
                 case "APN" -> value.length() <= 63 && !value.contains("\"") && !value.contains("\\");
                 case "APN_USER", "APN_PASS" -> value.length() <= 31;
                 case "SERVER" -> validServer(value);
-                default -> false;
+                default -> TrackerTiming.accepts(name, value);
             };
             if (!accepted) {
                 return false;
@@ -135,6 +136,10 @@ public final class CommandController {
         if (!valid(text)) {
             throw Api.error(400, "unsupported_command");
         }
+        return Api.response(201, queue(user, device, text));
+    }
+
+    Document queue(String user, String device, String text) {
         store.collection("devices").updateOne(new Document("_id", device).append("owner_id", user)
                         .append("commands.31", new Document("$exists", true)),
                 new Document("$pull", new Document("commands", new Document("state", new Document("$ne", "queued")))));
@@ -152,13 +157,13 @@ public final class CommandController {
                         .append("deleting", new Document("$ne", true))).first();
                 for (Document item : commands(existing)) {
                     if ("GET SETTINGS".equals(item.getString("text")) && "queued".equals(item.getString("state"))) {
-                        return Api.response(201, publicCommand(item));
+                        return publicCommand(item);
                     }
                 }
             }
             throw Api.error(409, "device_unavailable_or_command_history_full");
         }
-        return Api.response(201, publicCommand(command));
+        return publicCommand(command);
     }
 
     @GetMapping("/v1/devices/{device}/commands")

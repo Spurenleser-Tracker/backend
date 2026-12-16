@@ -19,6 +19,26 @@ import org.bson.Document;
 
 class TelemetryValidationTest {
     @Test
+    void futureDiagnosticClockDoesNotBlockTelemetryAndOriginalTimeRemainsAuditable() {
+        Instant now = Instant.parse("2026-12-09T12:00:00Z");
+        String future = "2080-01-01T00:00:00Z";
+        Map<String, Object> input = Map.of("v", 1, "device", "tracker", "boot", "0".repeat(32),
+                "seq", 1, "uptime_ms", 1, "source", "device", "type", "battery", "utc", future,
+                "data", Map.of("battery_percent", 75));
+        Document event = TelemetryController.normalize(input, "tracker", now);
+        assertEquals(null, event.get("recorded_at"));
+        assertEquals(false, event.getBoolean("clock_valid"));
+        assertEquals(future, event.getString("reported_utc"));
+        assertEquals(java.util.Date.from(now), event.getDate("received_at"));
+        assertEquals(event.getString("hash"), TelemetryController.normalize(input, "tracker", Instant.parse(future)).getString("hash"));
+        Map<String, Object> position = new java.util.HashMap<>(input);
+        position.put("type", "position");
+        position.put("data", Map.of("valid", true, "latitude", 52, "longitude", 21));
+        assertEquals("invalid_event", assertThrows(ApiException.class,
+                () -> TelemetryController.normalize(position, "tracker", now)).code());
+    }
+
+    @Test
     void malformedCursorDoesNotReachDatabase() {
         String valid = "{\"device\":\"tracker\",\"boot\":\"0123456789abcdef0123456789abcdef\",\"seq\":0,\"at\":\"2026-01-01T00:00:00Z\"}";
         TelemetryController controller = new TelemetryController(mock(Store.class), mock(AuthService.class));

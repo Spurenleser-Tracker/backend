@@ -90,6 +90,7 @@ public final class TelemetryController {
                 }
                 store.collection("events").bulkWrite(session, writes);
                 SettingsSnapshots.ingest(store, session, filter, events.values());
+                StopCompaction.ingest(store, session, device.getString("_id"), events.values());
                 return true;
             });
         } catch (MongoException exception) {
@@ -117,14 +118,22 @@ public final class TelemetryController {
                 throw new IllegalArgumentException();
             }
             Instant recorded = null;
+            boolean clockValid = true;
             Object utc = values.get("utc");
             if (Objects.nonNull(utc)) {
                 if (!(utc instanceof String timestamp)) {
                     throw new IllegalArgumentException();
                 }
                 recorded = eventTime(timestamp);
-                if (recorded.isBefore(Instant.parse("2000-01-01T00:00:00Z")) || recorded.isAfter(now.plusSeconds(300))) {
+                if (recorded.isBefore(Instant.parse("2000-01-01T00:00:00Z"))) {
                     throw new IllegalArgumentException();
+                }
+                if (recorded.isAfter(now.plusSeconds(300))) {
+                    if (type.equals("position")) {
+                        throw new IllegalArgumentException();
+                    }
+                    clockValid = false;
+                    recorded = null;
                 }
             }
             if (type.equals("settings_part")) {
@@ -157,10 +166,14 @@ public final class TelemetryController {
             canonical.put("source", source);
             canonical.put("type", type);
             canonical.put("data", data);
-            return new Document("_id", device + ":" + boot + ":" + sequence).append("hash", Api.eventHash(canonical))
+            Document event = new Document("_id", device + ":" + boot + ":" + sequence).append("hash", Api.eventHash(canonical))
                     .append("v", 1).append("device", device).append("boot", boot).append("seq", sequence)
                     .append("uptime_ms", uptime).append("recorded_at", Objects.isNull(recorded) ? null : Date.from(recorded))
                     .append("received_at", Date.from(now)).append("source", source).append("type", type).append("data", bsonData(data));
+            if (!clockValid) {
+                event.append("clock_valid", false).append("reported_utc", utc);
+            }
+            return event;
         } catch (IllegalArgumentException | DateTimeException exception) {
             throw Api.error(400, "invalid_event");
         }
@@ -207,6 +220,23 @@ public final class TelemetryController {
         return result;
     }
 
+    private static Document visibleEvent(Document event, boolean viewer) {
+        Document result = publicEvent(event);
+        if (viewer) {
+            Document data = new Document();
+            event.get("data", Document.class).forEach((key, value) -> {
+                if (Set.of("latitude", "longitude", "speed_kmh", "altitude_m", "accuracy_m", "valid",
+                        "battery_mv", "battery_percent", "power_source", "charging", "course_deg", "hdop", "satellites")
+                        .contains(key) && (value instanceof Number || value instanceof Boolean
+                                || "power_source".equals(key) && value instanceof String)) {
+                    data.put(key, value);
+                }
+            });
+            result.put("data", data);
+        }
+        return result;
+    }
+
     @GetMapping("/v1/devices/{device}/position")
     public ResponseEntity<Object> position(HttpServletRequest request, @PathVariable String device) {
         return latest(request, device, "position", new Document("recorded_at", -1).append("boot", -1).append("seq", -1));
@@ -218,17 +248,17 @@ public final class TelemetryController {
     }
 
     private ResponseEntity<Object> latest(HttpServletRequest request, String device, String type, Document sort) {
-        auth.owned(request, device);
+        boolean viewer = auth.viewer(request, device);
         Document event = store.collection("events").find(new Document("device", device).append("type", type)).sort(sort).first();
         if (Objects.isNull(event)) {
             throw Api.error(404, type + "_not_found");
         }
-        return Api.response(200, publicEvent(event));
+        return Api.response(200, visibleEvent(event, viewer));
     }
 
     @GetMapping("/v1/devices/{device}/history")
     public ResponseEntity<Object> history(HttpServletRequest request, @PathVariable String device) {
-        auth.owned(request, device);
+        boolean viewer = auth.viewer(request, device);
         Instant from;
         Instant to;
         try {
@@ -285,17 +315,22 @@ public final class TelemetryController {
                     "boot", last.getString("boot"), "seq", last.get("seq"));
             next = Base64.getUrlEncoder().withoutPadding().encodeToString(Api.json(nextCursor).getBytes(StandardCharsets.UTF_8));
         }
-        return Api.response(200, Map.of("events", items.stream().map(TelemetryController::publicEvent).toList(), "next_cursor", next));
+        return Api.response(200, Map.of("events", items.stream().map(event -> visibleEvent(event, viewer)).toList(), "next_cursor", next));
     }
 
     @DeleteMapping("/v1/devices/{device}")
     public ResponseEntity<Object> delete(HttpServletRequest request, @PathVariable String device) {
         String user = auth.user(request);
         Document filter = new Document("_id", device).append("owner_id", user);
-        if (store.collection("devices").updateOne(filter,
-                new Document("$set", new Document("deleting", true)).append("$inc", new Document("write_revision", 1))).getMatchedCount() == 0) {
+        Document deleted = store.collection("devices").findOneAndUpdate(filter,
+                new Document("$set", new Document("deleting", true)).append("$inc", new Document("write_revision", 1)));
+        if (Objects.isNull(deleted)) {
             throw Api.error(404, "device_not_found");
         }
+        AuthService.rememberViewers(request, deleted);
+        store.collection("retired_devices").updateOne(new Document("_id", device),
+                new Document("$setOnInsert", new Document("retired_at", new Date())),
+                new com.mongodb.client.model.UpdateOptions().upsert(true));
         for (String collection : List.of("events", "device_challenges")) {
             store.collection(collection).deleteMany(new Document("device", device));
         }

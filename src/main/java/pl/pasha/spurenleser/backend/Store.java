@@ -48,9 +48,15 @@ public class Store implements AutoCloseable {
                 .partialFilterExpression(new Document("google_sub", new Document("$type", "string"))));
         collection("devices").createIndex(new Document("token_hash", 1), new IndexOptions().unique(true));
         collection("devices").createIndex(new Document("owner_id", 1).append("_id", 1));
+        collection("devices").createIndex(new Document("shares.user", 1).append("_id", 1));
+        collection("devices").createIndex(new Document("shares.hash", 1));
+        collection("places").createIndex(new Document("owner_id", 1).append("_id", -1));
+        collection("profiles").createIndex(new Document("owner_id", 1).append("created_at", 1));
         for (String name : List.of("sessions", "auth_limits", "device_challenges", "google_challenges")) {
             collection(name).createIndex(new Document("expires_at", 1), new IndexOptions().expireAfter(0L, TimeUnit.SECONDS));
         }
+        collection("events").createIndex(new Document("device", 1).append("received_at", -1));
+        collection("events").createIndex(new Document("device", 1).append("recorded_at", -1).append("received_at", -1));
         collection("events").createIndex(new Document("device", 1).append("type", 1).append("data.message_id", 1));
         collection("events").createIndex(new Document("device", 1).append("type", 1).append("data.snapshot", 1));
         collection("events").createIndex(new Document("device", 1).append("type", 1).append("recorded_at", 1).append("boot", 1).append("seq", 1));

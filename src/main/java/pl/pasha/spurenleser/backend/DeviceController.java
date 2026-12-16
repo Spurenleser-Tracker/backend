@@ -1,5 +1,6 @@
 package pl.pasha.spurenleser.backend;
 
+import com.mongodb.MongoWriteException;
 import com.mongodb.client.ClientSession;
 import com.mongodb.client.model.FindOneAndUpdateOptions;
 import com.mongodb.client.model.ReturnDocument;
@@ -36,9 +37,50 @@ public class DeviceController {
         this.auth = auth;
     }
 
+    @PostMapping("/v1/device/register")
+    public ResponseEntity<Object> register(HttpServletRequest request) {
+        auth.allow(request, "register-ip:" + auth.clientIp(request), 30);
+        Map<String, Object> input = Api.body(request, 1024, "device_id", "claim_code");
+        String id = Api.text(input, "device_id");
+        String token = Api.bearer(request, "dev_");
+        String claim = Api.text(input, "claim_code");
+        if (!validDevice(id) || !token.matches("dev_[0-9a-f]{64}") || !claim.matches("claim_[0-9a-f]{32}")) {
+            throw Api.error(400, "invalid_registration");
+        }
+        String tokenHash = Api.digest(token);
+        Document device = store.collection("devices").find(new Document("_id", id)).first();
+        if (Objects.isNull(device)) {
+            if (Objects.nonNull(store.collection("retired_devices").find(new Document("_id", id)).first())) {
+                throw Api.error(409, "registration_unavailable");
+            }
+            Document fresh = new Document("_id", id).append("owner_id", "").append("name", "")
+                    .append("token_hash", tokenHash).append("claim_hash", Api.digest(claim))
+                    .append("self_registered", true).append("created_at", new Date());
+            try {
+                store.collection("devices").insertOne(fresh);
+                device = fresh;
+            } catch (MongoWriteException exception) {
+                if (exception.getError().getCode() != 11000) {
+                    throw exception;
+                }
+                device = store.collection("devices").find(new Document("_id", id)).first();
+            }
+        }
+        if (Objects.isNull(device) || Boolean.TRUE.equals(device.getBoolean("deleting"))
+                || !tokenHash.equals(device.getString("token_hash"))) {
+            throw Api.error(409, "registration_unavailable");
+        }
+        boolean claimed = !device.getString("owner_id").isEmpty();
+        if (!claimed && !Api.digest(claim).equals(device.getString("claim_hash"))) {
+            throw Api.error(409, "registration_unavailable");
+        }
+        return Api.response(200, Map.of("device_id", id, "claimed", claimed));
+    }
+
     @GetMapping("/v1/devices")
     public ResponseEntity<Object> devices(HttpServletRequest request) {
-        Document filter = new Document("owner_id", auth.user(request));
+        String user = auth.user(request);
+        Document filter = AuthService.visibleDevices(user);
         String after = request.getParameter("after");
         if (Objects.nonNull(after) && !after.isEmpty()) {
             if (!validDevice(after)) {
@@ -49,7 +91,14 @@ public class DeviceController {
         List<Document> rows = store.collection("devices").find(filter).sort(new Document("_id", 1))
                 .limit(101).into(new ArrayList<>());
         String next = rows.size() > 100 ? rows.get(99).getString("_id") : "";
-        List<Map<String, Object>> devices = rows.stream().limit(100).map(DeviceController::publicDevice).toList();
+        List<Map<String, Object>> devices = rows.stream().limit(100).map(row -> {
+            Map<String, Object> result = deviceWithPresence(row);
+            if (!user.equals(row.getString("owner_id"))) {
+                result.remove("sim_phone");
+                result.put("access", "viewer");
+            }
+            return result;
+        }).toList();
         return Api.response(200, Map.of("devices", devices, "next_cursor", next));
     }
 
@@ -72,7 +121,7 @@ public class DeviceController {
         if (Objects.isNull(device)) {
             throw Api.error(409, "claim_unavailable");
         }
-        return Api.response(200, publicDevice(device));
+        return Api.response(200, deviceWithPresence(device));
     }
 
     @PostMapping("/v1/devices/{device}/name")
@@ -89,7 +138,8 @@ public class DeviceController {
         if (Objects.isNull(updated)) {
             throw Api.error(404, "device_not_found");
         }
-        return Api.response(200, publicDevice(updated));
+        AuthService.rememberViewers(request, updated);
+        return Api.response(200, deviceWithPresence(updated));
     }
 
     @PostMapping("/v1/devices/challenge")
@@ -154,7 +204,7 @@ public class DeviceController {
             throw Api.error(403, "invalid_device_proof");
         }
         if (user.equals(device.getString("owner_id"))) {
-            return Api.response(200, publicDevice(device));
+            return Api.response(200, deviceWithPresence(device));
         }
         device = store.collection("devices").findOneAndUpdate(new Document("_id", id).append("owner_id", "")
                         .append("deleting", new Document("$ne", true)),
@@ -164,7 +214,7 @@ public class DeviceController {
         if (Objects.isNull(device)) {
             throw Api.error(409, "claim_unavailable");
         }
-        return Api.response(200, publicDevice(device));
+        return Api.response(200, deviceWithPresence(device));
     }
 
     static String deviceProof(String tokenHash, String challenge) {
@@ -183,6 +233,24 @@ public class DeviceController {
 
     private static boolean validName(String name) {
         return !name.isEmpty() && AuthService.byteLength(name) <= 100;
+    }
+
+    private Map<String, Object> deviceWithPresence(Document device) {
+        String id = device.getString("_id");
+        Date lastSeen = device.getDate("last_seen_at");
+        if (Objects.isNull(lastSeen)) {
+            Document latest = store.collection("events").find(new Document("device", id))
+                    .sort(new Document("received_at", -1)).first();
+            if (Objects.nonNull(latest)) {
+                lastSeen = latest.getDate("received_at");
+            }
+        }
+        Document policy = store.collection("events").find(new Document("device", id)
+                        .append("type", new Document("$in", List.of("battery", "position"))))
+                .sort(new Document("recorded_at", -1).append("received_at", -1)).first();
+        Map<String, Object> result = publicDevice(device);
+        result.putAll(DevicePresence.describe(lastSeen, Objects.isNull(policy) ? null : policy.get("data", Document.class), Instant.now()));
+        return result;
     }
 
     static Map<String, Object> publicDevice(Document device) {

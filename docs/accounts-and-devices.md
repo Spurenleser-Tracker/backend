@@ -136,3 +136,26 @@ private database keeps delivery values until the device acknowledges the
 command or the owner deletes the device. Protect database backups that may
 contain those values. Firmware provides only indicators for whether each
 secret is set in acknowledgements and snapshots.
+
+## Automatic board registration (firmware 0.12.0+)
+
+A clean board persists its random credentials before connecting. It posts to
+`/v1/device/register` over verified HTTPS with `Authorization: Bearer dev_<64hex>`
+and `{"device_id":"<12hex>","claim_code":"claim_<32hex>"}`. This endpoint accepts
+no user session. It limits attempts per client IP and stores only credential
+hashes. The server cannot attest to a factory MAC: first registration establishes
+an identity; possession of its secret authenticates subsequent requests.
+
+A repeated request with the same credentials returns
+`{"device_id":"<12hex>","claimed":false}`. A different token for the same ID,
+a reused token for a different ID, a changed unconsumed claim code, or a retired
+ID returns 409. Existing ownership and credentials are never overwritten.
+Telemetry and remote commands remain unavailable until the account claim.
+
+The owner retrieves the ID and code through `GET CLAIM` by SMS after registration
+or uses Android's Bluetooth proof flow. Claiming consumes the code atomically.
+A later authenticated registration returns `claimed:true` without restoring it.
+The board persists this state and switches to ordinary authenticated uploads.
+Deletion retains an ID-only retirement record so delayed registration cannot
+resurrect a deleted tracker. Reusing a retired ID requires explicit administrative
+provisioning. The legacy provisioning CLI and existing devices remain compatible.
