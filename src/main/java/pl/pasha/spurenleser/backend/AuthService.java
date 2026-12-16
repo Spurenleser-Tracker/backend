@@ -8,6 +8,7 @@ import java.net.UnknownHostException;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.Date;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
@@ -43,8 +44,15 @@ public class AuthService {
         if (cached instanceof Document user) {
             return user;
         }
-        String token = Api.bearer(request, "usr_");
-        if (token.isEmpty()) {
+        Document session = tokenSession(Api.bearer(request, "usr_"));
+        Document user = sessionUser(session);
+        request.setAttribute(USER_ATTRIBUTE, user);
+        request.setAttribute(SESSION_ATTRIBUTE, session);
+        return user;
+    }
+
+    private Document tokenSession(String token) {
+        if (!token.startsWith("usr_") || token.length() > 128) {
             throw Api.error(401, "authentication_required");
         }
         Document session = store.collection("sessions").find(new Document("_id", Api.digest(token))
@@ -52,13 +60,25 @@ public class AuthService {
         if (Objects.isNull(session)) {
             throw Api.error(401, "authentication_required");
         }
+        return session;
+    }
+
+    private Document sessionUser(Document session) {
         Document user = store.collection("users").find(new Document("_id", session.getString("user_id"))).first();
         if (Objects.isNull(user) || authVersion(user) != authVersion(session)) {
             throw Api.error(401, "authentication_required");
         }
-        request.setAttribute(USER_ATTRIBUTE, user);
-        request.setAttribute(SESSION_ATTRIBUTE, session);
         return user;
+    }
+
+    String socketUser(String token) {
+        return sessionUser(tokenSession(token)).getString("_id");
+    }
+
+    String changedUser(HttpServletRequest request) {
+        Object user = request.getAttribute(USER_ATTRIBUTE);
+        return user instanceof Document document ? document.getString("_id")
+                : Objects.toString(request.getAttribute("tracker.deviceOwner"), "");
     }
 
     public Document session(HttpServletRequest request) {
@@ -68,6 +88,31 @@ public class AuthService {
 
     public String user(HttpServletRequest request) {
         return authenticate(request).getString("_id");
+    }
+
+    static Document visibleDevices(String user) {
+        return new Document("$or", List.of(new Document("owner_id", user), new Document("shares.user", user)))
+                .append("deleting", new Document("$ne", true));
+    }
+
+    boolean viewer(HttpServletRequest request, String id) {
+        String user = user(request);
+        Document row = store.collection("devices").find(visibleDevices(user).append("_id", id)).first();
+        if (Objects.isNull(row)) {
+            throw Api.error(404, "device_not_found");
+        }
+        return !user.equals(row.getString("owner_id"));
+    }
+
+    void notifyViewers(HttpServletRequest request, Realtime realtime) {
+        if (request.getAttribute("tracker.viewers") instanceof List<?> viewers) {
+            viewers.forEach(user -> realtime.changed((String) user));
+        }
+    }
+
+    static void rememberViewers(HttpServletRequest request, Document device) {
+        request.setAttribute("tracker.viewers", device.getList("shares", Document.class, List.of()).stream()
+                .map(share -> share.getString("user")).filter(Objects::nonNull).toList());
     }
 
     public Document owned(HttpServletRequest request, String id) {
@@ -92,6 +137,11 @@ public class AuthService {
         if (Objects.toString(device.get("owner_id"), "").isEmpty()) {
             throw Api.error(403, "device_not_claimed");
         }
+        store.collection("devices").updateOne(new Document("_id", device.get("_id"))
+                        .append("token_hash", device.get("token_hash")).append("deleting", new Document("$ne", true)),
+                new Document("$max", new Document("last_seen_at", new Date())));
+        rememberViewers(request, device);
+        request.setAttribute("tracker.deviceOwner", device.getString("owner_id"));
         return device;
     }
 

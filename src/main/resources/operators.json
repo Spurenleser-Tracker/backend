@@ -1,0 +1,1326 @@
+{
+  "version": "2026-12-09.3",
+  "verified_at": "2026-12-09",
+  "profiles": [
+    {
+      "name": "Virgin Mobile PL",
+      "apn": "virgin-internet",
+      "username": "",
+      "password": "",
+      "source": "https://virginmobile.pl/pomoc-techniczna",
+      "note": "Профиль новой платформы Virgin. Для иной SIM проверьте настройки оператора.",
+      "id": "pl-virgin",
+      "country": "PL",
+      "notes": {
+        "en": "Profile for the new Virgin platform. Check operator settings for other SIMs.",
+        "ru": "Профиль новой платформы Virgin. Для иной SIM проверьте настройки оператора.",
+        "uk": "Профіль нової платформи Virgin. Для іншої SIM перевірте налаштування оператора."
+      }
+    },
+    {
+      "name": "Play",
+      "apn": "internet",
+      "username": "",
+      "password": "",
+      "source": "https://www.play.pl/play-expert/porady/jak-ustawic-apn-w-routerze-dla-internetu-na-karte",
+      "note": "Обычный интернет; не тариф со специальным публичным IP.",
+      "id": "pl-play",
+      "country": "PL",
+      "notes": {
+        "en": "Standard internet; not a plan with a dedicated public IP.",
+        "ru": "Обычный интернет; не тариф со специальным публичным IP.",
+        "uk": "Звичайний інтернет; не тариф зі спеціальною публічною IP-адресою."
+      }
+    },
+    {
+      "name": "T-Mobile Polska",
+      "apn": "internet",
+      "username": "",
+      "password": "",
+      "source": "https://www.t-mobile.pl/blog/konfiguracja-internetu-w-telefonie",
+      "note": "Обычный IPv4-профиль без логина и пароля.",
+      "id": "pl-tmobile",
+      "country": "PL",
+      "notes": {
+        "en": "Standard IPv4 profile without a username or password.",
+        "ru": "Обычный IPv4-профиль без логина и пароля.",
+        "uk": "Звичайний IPv4-профіль без логіна та пароля."
+      }
+    },
+    {
+      "name": "Plus",
+      "apn": "internet",
+      "username": "",
+      "password": "",
+      "source": "https://www.plus.pl/documents/59602/cf430c49-360f-4ae4-b64a-3901b86538a1",
+      "note": "Стандартный APN Internet. Корпоративный APN может отличаться.",
+      "id": "pl-plus",
+      "country": "PL",
+      "notes": {
+        "en": "Standard Internet APN. Corporate APNs may differ.",
+        "ru": "Стандартный APN Internet. Корпоративный APN может отличаться.",
+        "uk": "Стандартний APN Internet. Корпоративний APN може відрізнятися."
+      }
+    },
+    {
+      "name": "Orange Polska · IPv4",
+      "apn": "internet",
+      "username": "internet",
+      "password": "internet",
+      "source": "https://www.orange.pl/omnibook/konfiguracja-internetu-mms-sms-w-telefonie",
+      "note": "IPv4-профиль; уточните параметры конкретной SIM у Orange.",
+      "id": "pl-orange-ipv4",
+      "country": "PL",
+      "notes": {
+        "en": "IPv4 profile; confirm settings for your SIM with Orange.",
+        "ru": "IPv4-профиль; уточните параметры конкретной SIM у Orange.",
+        "uk": "IPv4-профіль; уточніть параметри конкретної SIM в Orange."
+      }
+    },
+    {
+      "id": "at-a1",
+      "country": "AT",
+      "name": "A1",
+      "apn": "a1.net",
+      "username": "ppp@a1plus.at",
+      "password": "ppp",
+      "source": "https://github.com/GNOME/mobile-broadband-provider-info/blob/main/serviceproviders.xml",
+      "note": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+      "notes": {
+        "en": "Profile from the GNOME database. Confirm the APN with your operator for special plans or IoT SIMs.",
+        "ru": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+        "uk": "Профіль зі довідника GNOME. Для спеціального тарифу або IoT SIM уточніть APN в оператора."
+      }
+    },
+    {
+      "id": "at-drei",
+      "country": "AT",
+      "name": "Drei",
+      "apn": "drei.at",
+      "username": "",
+      "password": "",
+      "source": "https://github.com/GNOME/mobile-broadband-provider-info/blob/main/serviceproviders.xml",
+      "note": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+      "notes": {
+        "en": "Profile from the GNOME database. Confirm the APN with your operator for special plans or IoT SIMs.",
+        "ru": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+        "uk": "Профіль зі довідника GNOME. Для спеціального тарифу або IoT SIM уточніть APN в оператора."
+      }
+    },
+    {
+      "id": "at-magenta",
+      "country": "AT",
+      "name": "Magenta",
+      "apn": "gprsinternet",
+      "username": "t-mobile",
+      "password": "tm",
+      "source": "https://github.com/GNOME/mobile-broadband-provider-info/blob/main/serviceproviders.xml",
+      "note": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+      "notes": {
+        "en": "Profile from the GNOME database. Confirm the APN with your operator for special plans or IoT SIMs.",
+        "ru": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+        "uk": "Профіль зі довідника GNOME. Для спеціального тарифу або IoT SIM уточніть APN в оператора."
+      }
+    },
+    {
+      "id": "be-base",
+      "country": "BE",
+      "name": "BASE",
+      "apn": "gprs.base.be",
+      "username": "base",
+      "password": "base",
+      "source": "https://github.com/GNOME/mobile-broadband-provider-info/blob/main/serviceproviders.xml",
+      "note": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+      "notes": {
+        "en": "Profile from the GNOME database. Confirm the APN with your operator for special plans or IoT SIMs.",
+        "ru": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+        "uk": "Профіль зі довідника GNOME. Для спеціального тарифу або IoT SIM уточніть APN в оператора."
+      }
+    },
+    {
+      "id": "be-orange",
+      "country": "BE",
+      "name": "Orange",
+      "apn": "orangeinternet",
+      "username": "",
+      "password": "",
+      "source": "https://github.com/GNOME/mobile-broadband-provider-info/blob/main/serviceproviders.xml",
+      "note": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+      "notes": {
+        "en": "Profile from the GNOME database. Confirm the APN with your operator for special plans or IoT SIMs.",
+        "ru": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+        "uk": "Профіль зі довідника GNOME. Для спеціального тарифу або IoT SIM уточніть APN в оператора."
+      }
+    },
+    {
+      "id": "be-proximus",
+      "country": "BE",
+      "name": "Proximus",
+      "apn": "internet.proximus.be",
+      "username": "",
+      "password": "",
+      "source": "https://github.com/GNOME/mobile-broadband-provider-info/blob/main/serviceproviders.xml",
+      "note": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+      "notes": {
+        "en": "Profile from the GNOME database. Confirm the APN with your operator for special plans or IoT SIMs.",
+        "ru": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+        "uk": "Профіль зі довідника GNOME. Для спеціального тарифу або IoT SIM уточніть APN в оператора."
+      }
+    },
+    {
+      "id": "bg-a1",
+      "country": "BG",
+      "name": "A1",
+      "apn": "internet.a1.bg",
+      "username": "",
+      "password": "",
+      "source": "https://help.a1.bg/faq/internet/87",
+      "note": "Обычный интернет-профиль. Для корпоративной или IoT SIM параметры могут отличаться.",
+      "notes": {
+        "en": "Standard internet profile. Corporate or IoT SIM settings may differ.",
+        "ru": "Обычный интернет-профиль. Для корпоративной или IoT SIM параметры могут отличаться.",
+        "uk": "Звичайний інтернет-профіль. Для корпоративної або IoT SIM параметри можуть відрізнятися."
+      }
+    },
+    {
+      "id": "bg-vivacom",
+      "country": "BG",
+      "name": "Vivacom",
+      "apn": "internet.vivacom.bg",
+      "username": "vivacom",
+      "password": "vivacom",
+      "source": "https://github.com/GNOME/mobile-broadband-provider-info/blob/main/serviceproviders.xml",
+      "note": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+      "notes": {
+        "en": "Profile from the GNOME database. Confirm the APN with your operator for special plans or IoT SIMs.",
+        "ru": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+        "uk": "Профіль зі довідника GNOME. Для спеціального тарифу або IoT SIM уточніть APN в оператора."
+      }
+    },
+    {
+      "id": "bg-yettel",
+      "country": "BG",
+      "name": "Yettel",
+      "apn": "internet",
+      "username": "",
+      "password": "",
+      "source": "https://www.yettel.bg/bg/uslugi/uslugi/nastroyki",
+      "note": "Обычный интернет-профиль. Для корпоративной или IoT SIM параметры могут отличаться.",
+      "notes": {
+        "en": "Standard internet profile. Corporate or IoT SIM settings may differ.",
+        "ru": "Обычный интернет-профиль. Для корпоративной или IoT SIM параметры могут отличаться.",
+        "uk": "Звичайний інтернет-профіль. Для корпоративної або IoT SIM параметри можуть відрізнятися."
+      }
+    },
+    {
+      "id": "cy-cyta",
+      "country": "CY",
+      "name": "Cyta",
+      "apn": "cytamobile",
+      "username": "",
+      "password": "",
+      "source": "https://www.cyta.com.cy/faq-mobile-internet/en",
+      "note": "Обычный интернет-профиль. Для корпоративной или IoT SIM параметры могут отличаться.",
+      "notes": {
+        "en": "Standard internet profile. Corporate or IoT SIM settings may differ.",
+        "ru": "Обычный интернет-профиль. Для корпоративной или IoT SIM параметры могут отличаться.",
+        "uk": "Звичайний інтернет-профіль. Для корпоративної або IoT SIM параметри можуть відрізнятися."
+      }
+    },
+    {
+      "id": "cy-cyta-data",
+      "country": "CY",
+      "name": "Cyta · Mobile Broadband",
+      "apn": "internet",
+      "username": "",
+      "password": "",
+      "source": "https://www.cyta.com.cy/faq-mobile-internet/en",
+      "note": "Только для SIM Mobile Broadband. Для обычной SIM и soeasy выберите профиль Cyta с APN cytamobile.",
+      "notes": {
+        "en": "For Mobile Broadband SIMs only. For standard SIMs and soeasy, choose Cyta with APN cytamobile.",
+        "ru": "Только для SIM Mobile Broadband. Для обычной SIM и soeasy выберите профиль Cyta с APN cytamobile.",
+        "uk": "Лише для SIM Mobile Broadband. Для звичайної SIM і soeasy виберіть профіль Cyta з APN cytamobile."
+      }
+    },
+    {
+      "id": "cz-o2",
+      "country": "CZ",
+      "name": "O2",
+      "apn": "internet",
+      "username": "",
+      "password": "",
+      "source": "https://github.com/GNOME/mobile-broadband-provider-info/blob/main/serviceproviders.xml",
+      "note": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+      "notes": {
+        "en": "Profile from the GNOME database. Confirm the APN with your operator for special plans or IoT SIMs.",
+        "ru": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+        "uk": "Профіль зі довідника GNOME. Для спеціального тарифу або IoT SIM уточніть APN в оператора."
+      }
+    },
+    {
+      "id": "cz-tmobile",
+      "country": "CZ",
+      "name": "T-Mobile",
+      "apn": "internet.t-mobile.cz",
+      "username": "",
+      "password": "",
+      "source": "https://github.com/GNOME/mobile-broadband-provider-info/blob/main/serviceproviders.xml",
+      "note": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+      "notes": {
+        "en": "Profile from the GNOME database. Confirm the APN with your operator for special plans or IoT SIMs.",
+        "ru": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+        "uk": "Профіль зі довідника GNOME. Для спеціального тарифу або IoT SIM уточніть APN в оператора."
+      }
+    },
+    {
+      "id": "cz-vodafone",
+      "country": "CZ",
+      "name": "Vodafone",
+      "apn": "internet",
+      "username": "",
+      "password": "",
+      "source": "https://github.com/GNOME/mobile-broadband-provider-info/blob/main/serviceproviders.xml",
+      "note": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+      "notes": {
+        "en": "Profile from the GNOME database. Confirm the APN with your operator for special plans or IoT SIMs.",
+        "ru": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+        "uk": "Профіль зі довідника GNOME. Для спеціального тарифу або IoT SIM уточніть APN в оператора."
+      }
+    },
+    {
+      "id": "de-o2",
+      "country": "DE",
+      "name": "O2",
+      "apn": "internet",
+      "username": "",
+      "password": "",
+      "source": "https://github.com/GNOME/mobile-broadband-provider-info/blob/main/serviceproviders.xml",
+      "note": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+      "notes": {
+        "en": "Profile from the GNOME database. Confirm the APN with your operator for special plans or IoT SIMs.",
+        "ru": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+        "uk": "Профіль зі довідника GNOME. Для спеціального тарифу або IoT SIM уточніть APN в оператора."
+      }
+    },
+    {
+      "id": "de-telekom",
+      "country": "DE",
+      "name": "Telekom · IPv4",
+      "apn": "internet.telekom",
+      "username": "telekom",
+      "password": "tm",
+      "source": "https://www.telekom.de/hilfe/mobilfunk/internet/apn-einstellungen",
+      "note": "Обычный интернет-профиль. Для корпоративной или IoT SIM параметры могут отличаться.",
+      "notes": {
+        "en": "Standard internet profile. Corporate or IoT SIM settings may differ.",
+        "ru": "Обычный интернет-профиль. Для корпоративной или IoT SIM параметры могут отличаться.",
+        "uk": "Звичайний інтернет-профіль. Для корпоративної або IoT SIM параметри можуть відрізнятися."
+      }
+    },
+    {
+      "id": "de-vodafone",
+      "country": "DE",
+      "name": "Vodafone",
+      "apn": "web.vodafone.de",
+      "username": "",
+      "password": "",
+      "source": "https://github.com/GNOME/mobile-broadband-provider-info/blob/main/serviceproviders.xml",
+      "note": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+      "notes": {
+        "en": "Profile from the GNOME database. Confirm the APN with your operator for special plans or IoT SIMs.",
+        "ru": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+        "uk": "Профіль зі довідника GNOME. Для спеціального тарифу або IoT SIM уточніть APN в оператора."
+      }
+    },
+    {
+      "id": "dk-three",
+      "country": "DK",
+      "name": "3",
+      "apn": "data.tre.dk",
+      "username": "",
+      "password": "",
+      "source": "https://github.com/GNOME/mobile-broadband-provider-info/blob/main/serviceproviders.xml",
+      "note": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+      "notes": {
+        "en": "Profile from the GNOME database. Confirm the APN with your operator for special plans or IoT SIMs.",
+        "ru": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+        "uk": "Профіль зі довідника GNOME. Для спеціального тарифу або IoT SIM уточніть APN в оператора."
+      }
+    },
+    {
+      "id": "dk-tdc",
+      "country": "DK",
+      "name": "TDC / YouSee",
+      "apn": "internet",
+      "username": "",
+      "password": "",
+      "source": "https://github.com/GNOME/mobile-broadband-provider-info/blob/main/serviceproviders.xml",
+      "note": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+      "notes": {
+        "en": "Profile from the GNOME database. Confirm the APN with your operator for special plans or IoT SIMs.",
+        "ru": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+        "uk": "Профіль зі довідника GNOME. Для спеціального тарифу або IoT SIM уточніть APN в оператора."
+      }
+    },
+    {
+      "id": "dk-telenor",
+      "country": "DK",
+      "name": "Telenor",
+      "apn": "internet",
+      "username": "",
+      "password": "",
+      "source": "https://github.com/GNOME/mobile-broadband-provider-info/blob/main/serviceproviders.xml",
+      "note": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+      "notes": {
+        "en": "Profile from the GNOME database. Confirm the APN with your operator for special plans or IoT SIMs.",
+        "ru": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+        "uk": "Профіль зі довідника GNOME. Для спеціального тарифу або IoT SIM уточніть APN в оператора."
+      }
+    },
+    {
+      "id": "ee-elisa",
+      "country": "EE",
+      "name": "Elisa",
+      "apn": "internet",
+      "username": "",
+      "password": "",
+      "source": "https://github.com/GNOME/mobile-broadband-provider-info/blob/main/serviceproviders.xml",
+      "note": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+      "notes": {
+        "en": "Profile from the GNOME database. Confirm the APN with your operator for special plans or IoT SIMs.",
+        "ru": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+        "uk": "Профіль зі довідника GNOME. Для спеціального тарифу або IoT SIM уточніть APN в оператора."
+      }
+    },
+    {
+      "id": "ee-tele2",
+      "country": "EE",
+      "name": "Tele2",
+      "apn": "internet.tele2.ee",
+      "username": "wap",
+      "password": "wap",
+      "source": "https://github.com/GNOME/mobile-broadband-provider-info/blob/main/serviceproviders.xml",
+      "note": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+      "notes": {
+        "en": "Profile from the GNOME database. Confirm the APN with your operator for special plans or IoT SIMs.",
+        "ru": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+        "uk": "Профіль зі довідника GNOME. Для спеціального тарифу або IoT SIM уточніть APN в оператора."
+      }
+    },
+    {
+      "id": "ee-telia",
+      "country": "EE",
+      "name": "Telia",
+      "apn": "internet.emt.ee",
+      "username": "",
+      "password": "",
+      "source": "https://pood.telia.ee/staticCDN/dokumendid/9968/ZTE_MF612_kasutusjuhend.pdf",
+      "note": "Обычный интернет-профиль. Для корпоративной или IoT SIM параметры могут отличаться.",
+      "notes": {
+        "en": "Standard internet profile. Corporate or IoT SIM settings may differ.",
+        "ru": "Обычный интернет-профиль. Для корпоративной или IoT SIM параметры могут отличаться.",
+        "uk": "Звичайний інтернет-профіль. Для корпоративної або IoT SIM параметри можуть відрізнятися."
+      }
+    },
+    {
+      "id": "es-movistar",
+      "country": "ES",
+      "name": "Movistar",
+      "apn": "telefonica.es",
+      "username": "telefonica",
+      "password": "telefonica",
+      "source": "https://github.com/GNOME/mobile-broadband-provider-info/blob/main/serviceproviders.xml",
+      "note": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+      "notes": {
+        "en": "Profile from the GNOME database. Confirm the APN with your operator for special plans or IoT SIMs.",
+        "ru": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+        "uk": "Профіль зі довідника GNOME. Для спеціального тарифу або IoT SIM уточніть APN в оператора."
+      }
+    },
+    {
+      "id": "es-orange",
+      "country": "ES",
+      "name": "Orange",
+      "apn": "internet",
+      "username": "ORANGE",
+      "password": "ORANGE",
+      "source": "https://github.com/GNOME/mobile-broadband-provider-info/blob/main/serviceproviders.xml",
+      "note": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+      "notes": {
+        "en": "Profile from the GNOME database. Confirm the APN with your operator for special plans or IoT SIMs.",
+        "ru": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+        "uk": "Профіль зі довідника GNOME. Для спеціального тарифу або IoT SIM уточніть APN в оператора."
+      }
+    },
+    {
+      "id": "es-vodafone",
+      "country": "ES",
+      "name": "Vodafone",
+      "apn": "ac.vodafone.es",
+      "username": "vodafone",
+      "password": "vodafone",
+      "source": "https://github.com/GNOME/mobile-broadband-provider-info/blob/main/serviceproviders.xml",
+      "note": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+      "notes": {
+        "en": "Profile from the GNOME database. Confirm the APN with your operator for special plans or IoT SIMs.",
+        "ru": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+        "uk": "Профіль зі довідника GNOME. Для спеціального тарифу або IoT SIM уточніть APN в оператора."
+      }
+    },
+    {
+      "id": "es-yoigo",
+      "country": "ES",
+      "name": "Yoigo",
+      "apn": "internet",
+      "username": "",
+      "password": "",
+      "source": "https://github.com/GNOME/mobile-broadband-provider-info/blob/main/serviceproviders.xml",
+      "note": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+      "notes": {
+        "en": "Profile from the GNOME database. Confirm the APN with your operator for special plans or IoT SIMs.",
+        "ru": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+        "uk": "Профіль зі довідника GNOME. Для спеціального тарифу або IoT SIM уточніть APN в оператора."
+      }
+    },
+    {
+      "id": "fi-dna",
+      "country": "FI",
+      "name": "DNA",
+      "apn": "internet",
+      "username": "",
+      "password": "",
+      "source": "https://github.com/GNOME/mobile-broadband-provider-info/blob/main/serviceproviders.xml",
+      "note": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+      "notes": {
+        "en": "Profile from the GNOME database. Confirm the APN with your operator for special plans or IoT SIMs.",
+        "ru": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+        "uk": "Профіль зі довідника GNOME. Для спеціального тарифу або IoT SIM уточніть APN в оператора."
+      }
+    },
+    {
+      "id": "fi-elisa",
+      "country": "FI",
+      "name": "Elisa",
+      "apn": "internet",
+      "username": "",
+      "password": "",
+      "source": "https://github.com/GNOME/mobile-broadband-provider-info/blob/main/serviceproviders.xml",
+      "note": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+      "notes": {
+        "en": "Profile from the GNOME database. Confirm the APN with your operator for special plans or IoT SIMs.",
+        "ru": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+        "uk": "Профіль зі довідника GNOME. Для спеціального тарифу або IoT SIM уточніть APN в оператора."
+      }
+    },
+    {
+      "id": "fi-telia",
+      "country": "FI",
+      "name": "Telia",
+      "apn": "internet",
+      "username": "",
+      "password": "",
+      "source": "https://github.com/GNOME/mobile-broadband-provider-info/blob/main/serviceproviders.xml",
+      "note": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+      "notes": {
+        "en": "Profile from the GNOME database. Confirm the APN with your operator for special plans or IoT SIMs.",
+        "ru": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+        "uk": "Профіль зі довідника GNOME. Для спеціального тарифу або IoT SIM уточніть APN в оператора."
+      }
+    },
+    {
+      "id": "fr-free",
+      "country": "FR",
+      "name": "Free Mobile",
+      "apn": "free",
+      "username": "",
+      "password": "",
+      "source": "https://github.com/GNOME/mobile-broadband-provider-info/blob/main/serviceproviders.xml",
+      "note": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+      "notes": {
+        "en": "Profile from the GNOME database. Confirm the APN with your operator for special plans or IoT SIMs.",
+        "ru": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+        "uk": "Профіль зі довідника GNOME. Для спеціального тарифу або IoT SIM уточніть APN в оператора."
+      }
+    },
+    {
+      "id": "fr-orange",
+      "country": "FR",
+      "name": "Orange · Mobicarte",
+      "apn": "orange",
+      "username": "orange",
+      "password": "orange",
+      "source": "https://github.com/GNOME/mobile-broadband-provider-info/blob/main/serviceproviders.xml",
+      "note": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора. Профиль предоплаты.",
+      "notes": {
+        "en": "Profile from the GNOME database. Confirm the APN with your operator for special plans or IoT SIMs. Prepaid profile.",
+        "ru": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора. Профиль предоплаты.",
+        "uk": "Профіль із довідника GNOME. Для спеціального тарифу або IoT SIM уточніть APN в оператора. Профіль передплати."
+      }
+    },
+    {
+      "id": "fr-sfr",
+      "country": "FR",
+      "name": "SFR",
+      "apn": "sl2sfr",
+      "username": "",
+      "password": "",
+      "source": "https://github.com/GNOME/mobile-broadband-provider-info/blob/main/serviceproviders.xml",
+      "note": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+      "notes": {
+        "en": "Profile from the GNOME database. Confirm the APN with your operator for special plans or IoT SIMs.",
+        "ru": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+        "uk": "Профіль зі довідника GNOME. Для спеціального тарифу або IoT SIM уточніть APN в оператора."
+      }
+    },
+    {
+      "id": "gr-cosmote",
+      "country": "GR",
+      "name": "Cosmote",
+      "apn": "internet",
+      "username": "",
+      "password": "",
+      "source": "https://github.com/GNOME/mobile-broadband-provider-info/blob/main/serviceproviders.xml",
+      "note": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+      "notes": {
+        "en": "Profile from the GNOME database. Confirm the APN with your operator for special plans or IoT SIMs.",
+        "ru": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+        "uk": "Профіль зі довідника GNOME. Для спеціального тарифу або IoT SIM уточніть APN в оператора."
+      }
+    },
+    {
+      "id": "gr-vodafone",
+      "country": "GR",
+      "name": "Vodafone",
+      "apn": "internet",
+      "username": "",
+      "password": "",
+      "source": "https://github.com/GNOME/mobile-broadband-provider-info/blob/main/serviceproviders.xml",
+      "note": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+      "notes": {
+        "en": "Profile from the GNOME database. Confirm the APN with your operator for special plans or IoT SIMs.",
+        "ru": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+        "uk": "Профіль зі довідника GNOME. Для спеціального тарифу або IoT SIM уточніть APN в оператора."
+      }
+    },
+    {
+      "id": "hr-a1",
+      "country": "HR",
+      "name": "A1",
+      "apn": "data.vip.hr",
+      "username": "",
+      "password": "",
+      "source": "https://github.com/GNOME/mobile-broadband-provider-info/blob/main/serviceproviders.xml",
+      "note": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+      "notes": {
+        "en": "Profile from the GNOME database. Confirm the APN with your operator for special plans or IoT SIMs.",
+        "ru": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+        "uk": "Профіль зі довідника GNOME. Для спеціального тарифу або IoT SIM уточніть APN в оператора."
+      }
+    },
+    {
+      "id": "hr-telekom",
+      "country": "HR",
+      "name": "Hrvatski Telekom",
+      "apn": "internet.ht.hr",
+      "username": "",
+      "password": "",
+      "source": "https://www.hrvatskitelekom.hr/podrska/pitanja-odgovori/mobiteli/uredaji/5957/Mobilni-internet-problemi-u-radu.html",
+      "note": "Обычный интернет-профиль. Для корпоративной или IoT SIM параметры могут отличаться.",
+      "notes": {
+        "en": "Standard internet profile. Corporate or IoT SIM settings may differ.",
+        "ru": "Обычный интернет-профиль. Для корпоративной или IoT SIM параметры могут отличаться.",
+        "uk": "Звичайний інтернет-профіль. Для корпоративної або IoT SIM параметри можуть відрізнятися."
+      }
+    },
+    {
+      "id": "hr-telemach",
+      "country": "HR",
+      "name": "Telemach",
+      "apn": "telemach.hr",
+      "username": "",
+      "password": "",
+      "source": "https://telemach.hr/podrska/mobilna-telefonija/postavke-i-pomoc-za-mobilni-uredaj",
+      "note": "Обычный интернет-профиль. Для корпоративной или IoT SIM параметры могут отличаться.",
+      "notes": {
+        "en": "Standard internet profile. Corporate or IoT SIM settings may differ.",
+        "ru": "Обычный интернет-профиль. Для корпоративной или IoT SIM параметры могут отличаться.",
+        "uk": "Звичайний інтернет-профіль. Для корпоративної або IoT SIM параметри можуть відрізнятися."
+      }
+    },
+    {
+      "id": "hu-one",
+      "country": "HU",
+      "name": "One",
+      "apn": "internet",
+      "username": "",
+      "password": "",
+      "source": "https://www.one.hu/english",
+      "note": "Обычный интернет-профиль. Для корпоративной или IoT SIM параметры могут отличаться.",
+      "notes": {
+        "en": "Standard internet profile. Corporate or IoT SIM settings may differ.",
+        "ru": "Обычный интернет-профиль. Для корпоративной или IoT SIM параметры могут отличаться.",
+        "uk": "Звичайний інтернет-профіль. Для корпоративної або IoT SIM параметри можуть відрізнятися."
+      }
+    },
+    {
+      "id": "hu-one-vodafone",
+      "country": "HU",
+      "name": "One · Vodafone SIM",
+      "apn": "internet.vodafone.net",
+      "username": "",
+      "password": "",
+      "source": "https://www.one.hu/ugyintezes/segithetunk/keszulek-utmutatok/mobilkeszulekek-beallitasok-utmutatok",
+      "note": "Для SIM с настройками бывшего Vodafone. Новые SIM One используют профиль One с APN internet.",
+      "notes": {
+        "en": "For SIMs using former Vodafone settings. New One SIMs use the One profile with APN internet.",
+        "ru": "Для SIM с настройками бывшего Vodafone. Новые SIM One используют профиль One с APN internet.",
+        "uk": "Для SIM із налаштуваннями колишнього Vodafone. Нові SIM One використовують профіль One з APN internet."
+      }
+    },
+    {
+      "id": "hu-telekom",
+      "country": "HU",
+      "name": "Telekom",
+      "apn": "internet",
+      "username": "",
+      "password": "",
+      "source": "https://github.com/GNOME/mobile-broadband-provider-info/blob/main/serviceproviders.xml",
+      "note": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+      "notes": {
+        "en": "Profile from the GNOME database. Confirm the APN with your operator for special plans or IoT SIMs.",
+        "ru": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+        "uk": "Профіль зі довідника GNOME. Для спеціального тарифу або IoT SIM уточніть APN в оператора."
+      }
+    },
+    {
+      "id": "hu-yettel",
+      "country": "HU",
+      "name": "Yettel",
+      "apn": "net",
+      "username": "",
+      "password": "",
+      "source": "https://github.com/GNOME/mobile-broadband-provider-info/blob/main/serviceproviders.xml",
+      "note": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+      "notes": {
+        "en": "Profile from the GNOME database. Confirm the APN with your operator for special plans or IoT SIMs.",
+        "ru": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+        "uk": "Профіль зі довідника GNOME. Для спеціального тарифу або IoT SIM уточніть APN в оператора."
+      }
+    },
+    {
+      "id": "ie-three",
+      "country": "IE",
+      "name": "Three",
+      "apn": "3ireland.ie",
+      "username": "",
+      "password": "",
+      "source": "https://github.com/GNOME/mobile-broadband-provider-info/blob/main/serviceproviders.xml",
+      "note": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+      "notes": {
+        "en": "Profile from the GNOME database. Confirm the APN with your operator for special plans or IoT SIMs.",
+        "ru": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+        "uk": "Профіль зі довідника GNOME. Для спеціального тарифу або IoT SIM уточніть APN в оператора."
+      }
+    },
+    {
+      "id": "ie-vodafone-prepaid",
+      "country": "IE",
+      "name": "Vodafone · Prepaid",
+      "apn": "live.vodafone.com",
+      "username": "vodafone",
+      "password": "vodafone",
+      "source": "https://github.com/GNOME/mobile-broadband-provider-info/blob/main/serviceproviders.xml",
+      "note": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора. Профиль предоплаты.",
+      "notes": {
+        "en": "Profile from the GNOME database. Confirm the APN with your operator for special plans or IoT SIMs. Prepaid profile.",
+        "ru": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора. Профиль предоплаты.",
+        "uk": "Профіль із довідника GNOME. Для спеціального тарифу або IoT SIM уточніть APN в оператора. Профіль передплати."
+      }
+    },
+    {
+      "id": "it-iliad",
+      "country": "IT",
+      "name": "Iliad",
+      "apn": "iliad",
+      "username": "",
+      "password": "",
+      "source": "https://github.com/GNOME/mobile-broadband-provider-info/blob/main/serviceproviders.xml",
+      "note": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+      "notes": {
+        "en": "Profile from the GNOME database. Confirm the APN with your operator for special plans or IoT SIMs.",
+        "ru": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+        "uk": "Профіль зі довідника GNOME. Для спеціального тарифу або IoT SIM уточніть APN в оператора."
+      }
+    },
+    {
+      "id": "it-tim",
+      "country": "IT",
+      "name": "TIM",
+      "apn": "ibox.tim.it",
+      "username": "",
+      "password": "",
+      "source": "https://github.com/GNOME/mobile-broadband-provider-info/blob/main/serviceproviders.xml",
+      "note": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+      "notes": {
+        "en": "Profile from the GNOME database. Confirm the APN with your operator for special plans or IoT SIMs.",
+        "ru": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+        "uk": "Профіль зі довідника GNOME. Для спеціального тарифу або IoT SIM уточніть APN в оператора."
+      }
+    },
+    {
+      "id": "it-vodafone",
+      "country": "IT",
+      "name": "Vodafone",
+      "apn": "mobile.vodafone.it",
+      "username": "",
+      "password": "",
+      "source": "https://github.com/GNOME/mobile-broadband-provider-info/blob/main/serviceproviders.xml",
+      "note": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+      "notes": {
+        "en": "Profile from the GNOME database. Confirm the APN with your operator for special plans or IoT SIMs.",
+        "ru": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+        "uk": "Профіль зі довідника GNOME. Для спеціального тарифу або IoT SIM уточніть APN в оператора."
+      }
+    },
+    {
+      "id": "it-windtre",
+      "country": "IT",
+      "name": "WINDTRE",
+      "apn": "internet.it",
+      "username": "",
+      "password": "",
+      "source": "https://www.windtre.it/configurazioni-smartphone/cosa-devo-fare-per-configurare-l-apn-e-navigare-in-internet-dal-mio-smartphone-con-la-sim-windtre",
+      "note": "Обычный интернет-профиль. Для корпоративной или IoT SIM параметры могут отличаться.",
+      "notes": {
+        "en": "Standard internet profile. Corporate or IoT SIM settings may differ.",
+        "ru": "Обычный интернет-профиль. Для корпоративной или IoT SIM параметры могут отличаться.",
+        "uk": "Звичайний інтернет-профіль. Для корпоративної або IoT SIM параметри можуть відрізнятися."
+      }
+    },
+    {
+      "id": "lt-bite",
+      "country": "LT",
+      "name": "Bitė",
+      "apn": "banga",
+      "username": "",
+      "password": "",
+      "source": "https://github.com/GNOME/mobile-broadband-provider-info/blob/main/serviceproviders.xml",
+      "note": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+      "notes": {
+        "en": "Profile from the GNOME database. Confirm the APN with your operator for special plans or IoT SIMs.",
+        "ru": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+        "uk": "Профіль зі довідника GNOME. Для спеціального тарифу або IoT SIM уточніть APN в оператора."
+      }
+    },
+    {
+      "id": "lt-tele2",
+      "country": "LT",
+      "name": "Tele2",
+      "apn": "internet.tele2.lt",
+      "username": "",
+      "password": "",
+      "source": "https://github.com/GNOME/mobile-broadband-provider-info/blob/main/serviceproviders.xml",
+      "note": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+      "notes": {
+        "en": "Profile from the GNOME database. Confirm the APN with your operator for special plans or IoT SIMs.",
+        "ru": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+        "uk": "Профіль зі довідника GNOME. Для спеціального тарифу або IoT SIM уточніть APN в оператора."
+      }
+    },
+    {
+      "id": "lt-telia",
+      "country": "LT",
+      "name": "Telia",
+      "apn": "omnitel",
+      "username": "omni",
+      "password": "omni",
+      "source": "https://github.com/GNOME/mobile-broadband-provider-info/blob/main/serviceproviders.xml",
+      "note": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+      "notes": {
+        "en": "Profile from the GNOME database. Confirm the APN with your operator for special plans or IoT SIMs.",
+        "ru": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+        "uk": "Профіль зі довідника GNOME. Для спеціального тарифу або IoT SIM уточніть APN в оператора."
+      }
+    },
+    {
+      "id": "lu-orange",
+      "country": "LU",
+      "name": "Orange",
+      "apn": "orange.lu",
+      "username": "",
+      "password": "",
+      "source": "https://github.com/GNOME/mobile-broadband-provider-info/blob/main/serviceproviders.xml",
+      "note": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+      "notes": {
+        "en": "Profile from the GNOME database. Confirm the APN with your operator for special plans or IoT SIMs.",
+        "ru": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+        "uk": "Профіль зі довідника GNOME. Для спеціального тарифу або IoT SIM уточніть APN в оператора."
+      }
+    },
+    {
+      "id": "lu-post",
+      "country": "LU",
+      "name": "POST",
+      "apn": "web.pt.lu",
+      "username": "",
+      "password": "",
+      "source": "https://github.com/GNOME/mobile-broadband-provider-info/blob/main/serviceproviders.xml",
+      "note": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+      "notes": {
+        "en": "Profile from the GNOME database. Confirm the APN with your operator for special plans or IoT SIMs.",
+        "ru": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+        "uk": "Профіль зі довідника GNOME. Для спеціального тарифу або IoT SIM уточніть APN в оператора."
+      }
+    },
+    {
+      "id": "lu-tango",
+      "country": "LU",
+      "name": "Tango",
+      "apn": "internet",
+      "username": "",
+      "password": "",
+      "source": "https://github.com/GNOME/mobile-broadband-provider-info/blob/main/serviceproviders.xml",
+      "note": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+      "notes": {
+        "en": "Profile from the GNOME database. Confirm the APN with your operator for special plans or IoT SIMs.",
+        "ru": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+        "uk": "Профіль зі довідника GNOME. Для спеціального тарифу або IoT SIM уточніть APN в оператора."
+      }
+    },
+    {
+      "id": "lv-bite",
+      "country": "LV",
+      "name": "Bite",
+      "apn": "internet",
+      "username": "",
+      "password": "",
+      "source": "https://github.com/GNOME/mobile-broadband-provider-info/blob/main/serviceproviders.xml",
+      "note": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+      "notes": {
+        "en": "Profile from the GNOME database. Confirm the APN with your operator for special plans or IoT SIMs.",
+        "ru": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+        "uk": "Профіль зі довідника GNOME. Для спеціального тарифу або IoT SIM уточніть APN в оператора."
+      }
+    },
+    {
+      "id": "lv-lmt",
+      "country": "LV",
+      "name": "LMT",
+      "apn": "internet.lmt.lv",
+      "username": "",
+      "password": "",
+      "source": "https://github.com/GNOME/mobile-broadband-provider-info/blob/main/serviceproviders.xml",
+      "note": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+      "notes": {
+        "en": "Profile from the GNOME database. Confirm the APN with your operator for special plans or IoT SIMs.",
+        "ru": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+        "uk": "Профіль зі довідника GNOME. Для спеціального тарифу або IoT SIM уточніть APN в оператора."
+      }
+    },
+    {
+      "id": "lv-tele2",
+      "country": "LV",
+      "name": "Tele2",
+      "apn": "internet.tele2.lv",
+      "username": "gprs",
+      "password": "internet",
+      "source": "https://github.com/GNOME/mobile-broadband-provider-info/blob/main/serviceproviders.xml",
+      "note": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+      "notes": {
+        "en": "Profile from the GNOME database. Confirm the APN with your operator for special plans or IoT SIMs.",
+        "ru": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+        "uk": "Профіль зі довідника GNOME. Для спеціального тарифу або IoT SIM уточніть APN в оператора."
+      }
+    },
+    {
+      "id": "mt-epic",
+      "country": "MT",
+      "name": "Epic",
+      "apn": "internet",
+      "username": "",
+      "password": "",
+      "source": "https://www.epic.com.mt/phone-settings/",
+      "note": "Обычный интернет-профиль. Для корпоративной или IoT SIM параметры могут отличаться.",
+      "notes": {
+        "en": "Standard internet profile. Corporate or IoT SIM settings may differ.",
+        "ru": "Обычный интернет-профиль. Для корпоративной или IoT SIM параметры могут отличаться.",
+        "uk": "Звичайний інтернет-профіль. Для корпоративної або IoT SIM параметри можуть відрізнятися."
+      }
+    },
+    {
+      "id": "mt-go-prepaid",
+      "country": "MT",
+      "name": "GO · Prepaid",
+      "apn": "rtgsurfing",
+      "username": "",
+      "password": "",
+      "source": "https://www.go.com.mt/terms-and-conditions/super-top-ups/",
+      "note": "Обычный интернет-профиль. Для корпоративной или IoT SIM параметры могут отличаться. Профиль предоплаты.",
+      "notes": {
+        "en": "Standard internet profile. Corporate or IoT SIM settings may differ. Prepaid profile.",
+        "ru": "Обычный интернет-профиль. Для корпоративной или IoT SIM параметры могут отличаться. Профиль предоплаты.",
+        "uk": "Звичайний інтернет-профіль. Для корпоративної або IoT SIM параметри можуть відрізнятися. Профіль передплати."
+      }
+    },
+    {
+      "id": "mt-melita",
+      "country": "MT",
+      "name": "Melita",
+      "apn": "web.melita",
+      "username": "",
+      "password": "",
+      "source": "https://github.com/GNOME/mobile-broadband-provider-info/blob/main/serviceproviders.xml",
+      "note": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+      "notes": {
+        "en": "Profile from the GNOME database. Confirm the APN with your operator for special plans or IoT SIMs.",
+        "ru": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+        "uk": "Профіль зі довідника GNOME. Для спеціального тарифу або IoT SIM уточніть APN в оператора."
+      }
+    },
+    {
+      "id": "nl-kpn",
+      "country": "NL",
+      "name": "KPN",
+      "apn": "internet",
+      "username": "",
+      "password": "",
+      "source": "https://github.com/GNOME/mobile-broadband-provider-info/blob/main/serviceproviders.xml",
+      "note": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+      "notes": {
+        "en": "Profile from the GNOME database. Confirm the APN with your operator for special plans or IoT SIMs.",
+        "ru": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+        "uk": "Профіль зі довідника GNOME. Для спеціального тарифу або IoT SIM уточніть APN в оператора."
+      }
+    },
+    {
+      "id": "nl-odido",
+      "country": "NL",
+      "name": "Odido",
+      "apn": "internet",
+      "username": "",
+      "password": "",
+      "source": "https://github.com/GNOME/mobile-broadband-provider-info/blob/main/serviceproviders.xml",
+      "note": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+      "notes": {
+        "en": "Profile from the GNOME database. Confirm the APN with your operator for special plans or IoT SIMs.",
+        "ru": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+        "uk": "Профіль зі довідника GNOME. Для спеціального тарифу або IoT SIM уточніть APN в оператора."
+      }
+    },
+    {
+      "id": "nl-vodafone",
+      "country": "NL",
+      "name": "Vodafone",
+      "apn": "live.vodafone.com",
+      "username": "vodafone",
+      "password": "vodafone",
+      "source": "https://github.com/GNOME/mobile-broadband-provider-info/blob/main/serviceproviders.xml",
+      "note": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+      "notes": {
+        "en": "Profile from the GNOME database. Confirm the APN with your operator for special plans or IoT SIMs.",
+        "ru": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+        "uk": "Профіль зі довідника GNOME. Для спеціального тарифу або IoT SIM уточніть APN в оператора."
+      }
+    },
+    {
+      "id": "pt-digi",
+      "country": "PT",
+      "name": "DIGI",
+      "apn": "internet",
+      "username": "",
+      "password": "",
+      "source": "https://github.com/GNOME/mobile-broadband-provider-info/blob/main/serviceproviders.xml",
+      "note": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+      "notes": {
+        "en": "Profile from the GNOME database. Confirm the APN with your operator for special plans or IoT SIMs.",
+        "ru": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+        "uk": "Профіль зі довідника GNOME. Для спеціального тарифу або IoT SIM уточніть APN в оператора."
+      }
+    },
+    {
+      "id": "pt-meo",
+      "country": "PT",
+      "name": "MEO",
+      "apn": "internet",
+      "username": "",
+      "password": "",
+      "source": "https://github.com/GNOME/mobile-broadband-provider-info/blob/main/serviceproviders.xml",
+      "note": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+      "notes": {
+        "en": "Profile from the GNOME database. Confirm the APN with your operator for special plans or IoT SIMs.",
+        "ru": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+        "uk": "Профіль зі довідника GNOME. Для спеціального тарифу або IoT SIM уточніть APN в оператора."
+      }
+    },
+    {
+      "id": "pt-vodafone",
+      "country": "PT",
+      "name": "Vodafone / Yorn",
+      "apn": "net2.vodafone.pt",
+      "username": "vodafone",
+      "password": "vodafone",
+      "source": "https://github.com/GNOME/mobile-broadband-provider-info/blob/main/serviceproviders.xml",
+      "note": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+      "notes": {
+        "en": "Profile from the GNOME database. Confirm the APN with your operator for special plans or IoT SIMs.",
+        "ru": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+        "uk": "Профіль зі довідника GNOME. Для спеціального тарифу або IoT SIM уточніть APN в оператора."
+      }
+    },
+    {
+      "id": "ro-digi",
+      "country": "RO",
+      "name": "DIGI",
+      "apn": "internet",
+      "username": "",
+      "password": "",
+      "source": "https://github.com/GNOME/mobile-broadband-provider-info/blob/main/serviceproviders.xml",
+      "note": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+      "notes": {
+        "en": "Profile from the GNOME database. Confirm the APN with your operator for special plans or IoT SIMs.",
+        "ru": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+        "uk": "Профіль зі довідника GNOME. Для спеціального тарифу або IoT SIM уточніть APN в оператора."
+      }
+    },
+    {
+      "id": "ro-orange",
+      "country": "RO",
+      "name": "Orange",
+      "apn": "net",
+      "username": "",
+      "password": "",
+      "source": "https://github.com/GNOME/mobile-broadband-provider-info/blob/main/serviceproviders.xml",
+      "note": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+      "notes": {
+        "en": "Profile from the GNOME database. Confirm the APN with your operator for special plans or IoT SIMs.",
+        "ru": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+        "uk": "Профіль зі довідника GNOME. Для спеціального тарифу або IoT SIM уточніть APN в оператора."
+      }
+    },
+    {
+      "id": "ro-vodafone",
+      "country": "RO",
+      "name": "Vodafone",
+      "apn": "live.vodafone.com",
+      "username": "live",
+      "password": "vodafone",
+      "source": "https://github.com/GNOME/mobile-broadband-provider-info/blob/main/serviceproviders.xml",
+      "note": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+      "notes": {
+        "en": "Profile from the GNOME database. Confirm the APN with your operator for special plans or IoT SIMs.",
+        "ru": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+        "uk": "Профіль зі довідника GNOME. Для спеціального тарифу або IoT SIM уточніть APN в оператора."
+      }
+    },
+    {
+      "id": "se-tele2",
+      "country": "SE",
+      "name": "Tele2",
+      "apn": "internet.tele2.se",
+      "username": "",
+      "password": "",
+      "source": "https://github.com/GNOME/mobile-broadband-provider-info/blob/main/serviceproviders.xml",
+      "note": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+      "notes": {
+        "en": "Profile from the GNOME database. Confirm the APN with your operator for special plans or IoT SIMs.",
+        "ru": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+        "uk": "Профіль зі довідника GNOME. Для спеціального тарифу або IoT SIM уточніть APN в оператора."
+      }
+    },
+    {
+      "id": "se-telenor",
+      "country": "SE",
+      "name": "Telenor",
+      "apn": "internet.telenor.se",
+      "username": "",
+      "password": "",
+      "source": "https://github.com/GNOME/mobile-broadband-provider-info/blob/main/serviceproviders.xml",
+      "note": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+      "notes": {
+        "en": "Profile from the GNOME database. Confirm the APN with your operator for special plans or IoT SIMs.",
+        "ru": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+        "uk": "Профіль зі довідника GNOME. Для спеціального тарифу або IoT SIM уточніть APN в оператора."
+      }
+    },
+    {
+      "id": "se-telia",
+      "country": "SE",
+      "name": "Telia",
+      "apn": "online.telia.se",
+      "username": "",
+      "password": "",
+      "source": "https://github.com/GNOME/mobile-broadband-provider-info/blob/main/serviceproviders.xml",
+      "note": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+      "notes": {
+        "en": "Profile from the GNOME database. Confirm the APN with your operator for special plans or IoT SIMs.",
+        "ru": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+        "uk": "Профіль зі довідника GNOME. Для спеціального тарифу або IoT SIM уточніть APN в оператора."
+      }
+    },
+    {
+      "id": "se-three",
+      "country": "SE",
+      "name": "Tre",
+      "apn": "data.tre.se",
+      "username": "",
+      "password": "",
+      "source": "https://github.com/GNOME/mobile-broadband-provider-info/blob/main/serviceproviders.xml",
+      "note": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+      "notes": {
+        "en": "Profile from the GNOME database. Confirm the APN with your operator for special plans or IoT SIMs.",
+        "ru": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+        "uk": "Профіль зі довідника GNOME. Для спеціального тарифу або IoT SIM уточніть APN в оператора."
+      }
+    },
+    {
+      "id": "si-a1",
+      "country": "SI",
+      "name": "A1",
+      "apn": "internet.simobil.si",
+      "username": "simobil",
+      "password": "internet",
+      "source": "https://github.com/GNOME/mobile-broadband-provider-info/blob/main/serviceproviders.xml",
+      "note": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+      "notes": {
+        "en": "Profile from the GNOME database. Confirm the APN with your operator for special plans or IoT SIMs.",
+        "ru": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+        "uk": "Профіль зі довідника GNOME. Для спеціального тарифу або IoT SIM уточніть APN в оператора."
+      }
+    },
+    {
+      "id": "si-t2",
+      "country": "SI",
+      "name": "T-2",
+      "apn": "internet.t-2.net",
+      "username": "",
+      "password": "",
+      "source": "https://github.com/GNOME/mobile-broadband-provider-info/blob/main/serviceproviders.xml",
+      "note": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+      "notes": {
+        "en": "Profile from the GNOME database. Confirm the APN with your operator for special plans or IoT SIMs.",
+        "ru": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+        "uk": "Профіль зі довідника GNOME. Для спеціального тарифу або IoT SIM уточніть APN в оператора."
+      }
+    },
+    {
+      "id": "si-telekom",
+      "country": "SI",
+      "name": "Telekom Slovenije",
+      "apn": "internet",
+      "username": "mobitel",
+      "password": "internet",
+      "source": "https://github.com/GNOME/mobile-broadband-provider-info/blob/main/serviceproviders.xml",
+      "note": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+      "notes": {
+        "en": "Profile from the GNOME database. Confirm the APN with your operator for special plans or IoT SIMs.",
+        "ru": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+        "uk": "Профіль зі довідника GNOME. Для спеціального тарифу або IoT SIM уточніть APN в оператора."
+      }
+    },
+    {
+      "id": "si-telemach",
+      "country": "SI",
+      "name": "Telemach",
+      "apn": "internet",
+      "username": "",
+      "password": "",
+      "source": "https://github.com/GNOME/mobile-broadband-provider-info/blob/main/serviceproviders.xml",
+      "note": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+      "notes": {
+        "en": "Profile from the GNOME database. Confirm the APN with your operator for special plans or IoT SIMs.",
+        "ru": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+        "uk": "Профіль зі довідника GNOME. Для спеціального тарифу або IoT SIM уточніть APN в оператора."
+      }
+    },
+    {
+      "id": "sk-o2",
+      "country": "SK",
+      "name": "O2",
+      "apn": "o2internet",
+      "username": "",
+      "password": "",
+      "source": "https://github.com/GNOME/mobile-broadband-provider-info/blob/main/serviceproviders.xml",
+      "note": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+      "notes": {
+        "en": "Profile from the GNOME database. Confirm the APN with your operator for special plans or IoT SIMs.",
+        "ru": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+        "uk": "Профіль зі довідника GNOME. Для спеціального тарифу або IoT SIM уточніть APN в оператора."
+      }
+    },
+    {
+      "id": "sk-orange",
+      "country": "SK",
+      "name": "Orange",
+      "apn": "internet",
+      "username": "",
+      "password": "",
+      "source": "https://github.com/GNOME/mobile-broadband-provider-info/blob/main/serviceproviders.xml",
+      "note": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+      "notes": {
+        "en": "Profile from the GNOME database. Confirm the APN with your operator for special plans or IoT SIMs.",
+        "ru": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+        "uk": "Профіль зі довідника GNOME. Для спеціального тарифу або IoT SIM уточніть APN в оператора."
+      }
+    },
+    {
+      "id": "sk-telekom",
+      "country": "SK",
+      "name": "Telekom",
+      "apn": "internet",
+      "username": "",
+      "password": "",
+      "source": "https://github.com/GNOME/mobile-broadband-provider-info/blob/main/serviceproviders.xml",
+      "note": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+      "notes": {
+        "en": "Profile from the GNOME database. Confirm the APN with your operator for special plans or IoT SIMs.",
+        "ru": "Профиль из справочника GNOME. Для специального тарифа или IoT SIM уточните APN у оператора.",
+        "uk": "Профіль зі довідника GNOME. Для спеціального тарифу або IoT SIM уточніть APN в оператора."
+      }
+    },
+    {
+      "id": "ua-vodafone",
+      "country": "UA",
+      "name": "Vodafone Україна",
+      "apn": "internet",
+      "username": "",
+      "password": "",
+      "source": "https://www.vodafone.ua/services/roaming",
+      "note": "Обычный интернет-профиль. Для корпоративной или IoT SIM параметры могут отличаться.",
+      "notes": {
+        "en": "Standard internet profile. Corporate or IoT SIM settings may differ.",
+        "ru": "Обычный интернет-профиль. Для корпоративной или IoT SIM параметры могут отличаться.",
+        "uk": "Звичайний інтернет-профіль. Для корпоративної або IoT SIM параметри можуть відрізнятися."
+      }
+    },
+    {
+      "id": "ua-lifecell",
+      "country": "UA",
+      "name": "lifecell",
+      "apn": "internet",
+      "username": "",
+      "password": "",
+      "source": "https://roaming.lifecell.ua/",
+      "note": "Обычный интернет-профиль. Для корпоративной или IoT SIM параметры могут отличаться.",
+      "notes": {
+        "en": "Standard internet profile. Corporate or IoT SIM settings may differ.",
+        "ru": "Обычный интернет-профиль. Для корпоративной или IoT SIM параметры могут отличаться.",
+        "uk": "Звичайний інтернет-профіль. Для корпоративної або IoT SIM параметри можуть відрізнятися."
+      }
+    },
+    {
+      "id": "ua-kyivstar",
+      "country": "UA",
+      "name": "Київстар",
+      "apn": "internet",
+      "username": "",
+      "password": "",
+      "source": "https://kyivstar.ua/support/mobile-internet/yak-nalashtuvaty-mobilnyy-internet-na-telefoni",
+      "note": "Обычный интернет-профиль. Для корпоративной или IoT SIM параметры могут отличаться.",
+      "notes": {
+        "en": "Standard internet profile. Corporate or IoT SIM settings may differ.",
+        "ru": "Обычный интернет-профиль. Для корпоративной или IoT SIM параметры могут отличаться.",
+        "uk": "Звичайний інтернет-профіль. Для корпоративної або IoT SIM параметри можуть відрізнятися."
+      }
+    }
+  ]
+}

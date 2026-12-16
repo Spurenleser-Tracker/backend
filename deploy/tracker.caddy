@@ -4,7 +4,13 @@ tracker.pmat.pp.ua {
             disable_http_challenge
         }
     }
-    reverse_proxy http://192.168.1.195:18088 {
-        header_up X-Tracker-Client-IP {remote_host}
+    @api path /v1 /v1/* /healthz /readyz
+    handle @api {
+        reverse_proxy http://192.168.1.195:18088 {
+            header_up X-Tracker-Client-IP {remote_host}
+        }
+    }
+    handle {
+        reverse_proxy http://192.168.1.195:18888
     }
 }

@@ -102,6 +102,230 @@ class BackendIntegrationTest {
     }
 
     @Test
+    void savedPlacesBelongToOneAccount() throws Exception {
+        String path = "/v1/places";
+        Map<String, Object> place = Map.of("name", "Park", "address", "Warsaw", "latitude", 52.24, "longitude", 21);
+        call(401, "GET", path, "", null);
+        call(400, "POST", path, OWNER, Map.of("name", "Park", "latitude", 91, "longitude", 0));
+        call(400, "POST", path + "/search", OWNER, Map.of("address", " "));
+        String item = path + "/" + call(201, "POST", path, OWNER, place).get("id");
+        assertTrue(maps(call(200, "GET", path, OTHER, null).get("places")).isEmpty());
+        call(404, "PUT", item, OTHER, place);
+        call(404, "DELETE", item, OTHER, null);
+        call(200, "PUT", item, OWNER, Map.of("name", "Museum", "latitude", 0, "longitude", -180));
+        assertEquals("Museum", maps(call(200, "GET", path, OWNER, null).get("places")).getFirst().get("name"));
+        call(204, "DELETE", item, OWNER, null);
+        assertTrue(maps(call(200, "GET", path, OWNER, null).get("places")).isEmpty());
+    }
+
+    @Test
+    void sharingIsEmailBoundSingleUseRevocableAndReadOnly() throws Exception {
+        Provisioned item = ownedDevice("aabbcc112233");
+        String base = "/v1/devices/" + item.id();
+        String path = base + "/shares";
+        String accept = "/v1/invitations/accept";
+        Map<String, String> email = Map.of("email", "OTHER@example.test");
+        call(400, "POST", path, OWNER, Map.of("email", "owner@example.test"));
+        Map<String, Object> invite = call(201, "POST", path, OWNER, email);
+        Map<String, Object> body = Map.of("token", invite.get("token"));
+        call(409, "POST", path, OWNER, email);
+        call(404, "POST", accept, OWNER, body);
+        call(404, "GET", base + "/position", OTHER, null);
+        assertTrue(maps(call(200, "GET", "/v1/devices", OTHER, null).get("devices")).isEmpty());
+        call(200, "POST", accept, OTHER, body);
+        call(404, "POST", accept, OTHER, body);
+        call(200, "POST", "/v1/telemetry", item.token(), batch(position(item.id(), 1, Instant.now().minusSeconds(1))));
+        Map<String, Object> visible = maps(call(200, "GET", "/v1/devices", OTHER, null).get("devices")).getFirst();
+        assertEquals("viewer", visible.get("access"));
+        assertFalse(visible.containsKey("sim_phone"));
+        call(200, "GET", base + "/position", OTHER, null);
+        String range = "/history?from=" + Instant.now().minusSeconds(60) + "&to=" + Instant.now();
+        assertEquals(1, maps(call(200, "GET", base + range, OTHER, null).get("events")).size());
+        for (String endpoint : List.of("/commands", "/shares", "/sms", "/diagnostics")) {
+            call(404, "GET", base + endpoint, OTHER, null);
+        }
+        call(404, "POST", path, OTHER, email);
+        call(404, "POST", base + "/name", OTHER, Map.of("name", "Changed"));
+        call(409, "POST", base + "/commands", OTHER, Map.of("text", "STATUS"));
+        call(404, "DELETE", base, OTHER, null);
+        call(404, "DELETE", path + "/" + invite.get("id"), OTHER, null);
+        call(204, "DELETE", path + "/" + invite.get("id"), OWNER, null);
+        call(404, "GET", base + "/position", OTHER, null);
+        call(404, "GET", base + range, OTHER, null);
+        call(200, "GET", base + "/position", OWNER, null);
+    }
+
+    @Test
+    void inviteBeforeSignupAndCancelPendingInvitation() throws Exception {
+        String path = "/v1/devices/" + ownedDevice("ab1234567890").id() + "/shares";
+        Map<String, String> recipient = Map.of("email", "new@example.test");
+        Map<String, Object> cancelled = call(201, "POST", path, OWNER, recipient);
+        call(204, "DELETE", path + "/" + cancelled.get("id"), OWNER, null);
+        Map<String, Object> invite = call(201, "POST", path, OWNER, recipient);
+        call(201, "POST", "/v1/auth/register", "", Map.of("email", "new@example.test", "password", PASSWORD));
+        String token = (String) call(200, "POST", "/v1/auth/login", "", Map.of(
+                "email", "new@example.test", "password", PASSWORD)).get("access_token");
+        call(404, "POST", "/v1/invitations/accept", token, Map.of("token", cancelled.get("token")));
+        call(200, "POST", "/v1/invitations/accept", token, Map.of("token", invite.get("token")));
+    }
+
+    private static final class LiveMessages implements java.net.http.WebSocket.Listener {
+        private final java.util.concurrent.BlockingQueue<String> messages = new java.util.concurrent.LinkedBlockingQueue<>();
+        private final java.util.concurrent.BlockingQueue<Integer> closed = new java.util.concurrent.LinkedBlockingQueue<>();
+        private final StringBuilder pending = new StringBuilder();
+
+        @Override
+        public java.util.concurrent.CompletionStage<?> onText(java.net.http.WebSocket socket, CharSequence data, boolean last) {
+            pending.append(data);
+            if (last) {
+                messages.add(pending.toString());
+                pending.setLength(0);
+            }
+            socket.request(1);
+            return null;
+        }
+
+        @Override
+        public java.util.concurrent.CompletionStage<?> onClose(java.net.http.WebSocket socket, int code, String reason) {
+            closed.add(code);
+            return null;
+        }
+
+        String next() throws Exception {
+            String message = messages.poll(5, java.util.concurrent.TimeUnit.SECONDS);
+            assertNotNull(message, "Expected a WebSocket notification");
+            return JSON.readTree(message).path("type").asText();
+        }
+    }
+
+    private java.net.http.WebSocket live(String token, LiveMessages listener) {
+        java.net.http.WebSocket socket = HTTP.newWebSocketBuilder()
+                .buildAsync(URI.create("ws://127.0.0.1:" + port + "/v1/live"), listener).join();
+        socket.sendText(Api.json(Map.of("type", "authenticate", "token", token)), true).join();
+        return socket;
+    }
+
+    @Test
+    void liveUpdatesAreOwnerScopedAndReconnectResynchronizes() throws Exception {
+        Provisioned device = ownedDevice("000000000001");
+        LiveMessages owner = new LiveMessages();
+        LiveMessages other = new LiveMessages();
+        java.net.http.WebSocket ownerSocket = live(OWNER, owner);
+        java.net.http.WebSocket otherSocket = live(OTHER, other);
+        try {
+            assertEquals("ready", owner.next());
+            assertEquals("ready", other.next());
+            call(200, "POST", "/v1/telemetry", device.token(), batch(position(device.id(), 1, Instant.now().minusSeconds(1))));
+            assertEquals("changed", owner.next());
+            assertEquals(null, other.messages.poll(500, java.util.concurrent.TimeUnit.MILLISECONDS));
+            assertEquals(1, ((Number) call(200, "GET", "/v1/devices/" + device.id() + "/position", OWNER, null).get("seq")).intValue());
+            call(201, "POST", "/v1/devices/" + device.id() + "/commands", OWNER, Map.of("text", "STATUS"));
+            assertEquals("changed", owner.next());
+            ownerSocket.sendClose(1000, "reconnect").join();
+            LiveMessages resumed = new LiveMessages();
+            ownerSocket = live(OWNER, resumed);
+            assertEquals("ready", resumed.next());
+            database.getCollection("sessions").deleteOne(new Document("_id", Api.digest(OWNER)));
+            call(200, "POST", "/v1/telemetry", device.token(), batch(position(device.id(), 2, Instant.now())));
+            assertEquals(4401, resumed.closed.poll(5, java.util.concurrent.TimeUnit.SECONDS));
+            assertTrue(resumed.messages.isEmpty());
+        } finally {
+            ownerSocket.abort();
+            otherSocket.abort();
+        }
+    }
+
+    @Test
+    void liveRejectsInvalidAndDeviceTokens() throws Exception {
+        for (String token : List.of("usr_invalid", "dev_invalid")) {
+            LiveMessages listener = new LiveMessages();
+            java.net.http.WebSocket socket = live(token, listener);
+            try {
+                assertEquals(4401, listener.closed.poll(5, java.util.concurrent.TimeUnit.SECONDS));
+                assertTrue(listener.messages.isEmpty());
+            } finally {
+                socket.abort();
+            }
+        }
+    }
+
+    @Test
+    void futureDiagnosticInTheSameBatchDoesNotBlockValidPositionsOrChangeReplayIdentity() throws Exception {
+        Provisioned device = ownedDevice("000000000001");
+        Map<String, Object> diagnostic = position(device.id(), 300, Instant.parse("2080-01-01T00:00:00Z"));
+        diagnostic.put("type", "diagnostics");
+        diagnostic.put("source", "device");
+        diagnostic.put("data", Map.of("stage", "upload"));
+        Map<String, Object> fix = position(device.id(), 301, Instant.now().minusSeconds(10));
+        call(200, "POST", "/v1/telemetry", device.token(), batch(diagnostic, fix));
+        call(200, "POST", "/v1/telemetry", device.token(), batch(diagnostic, fix));
+        assertEquals(2, database.getCollection("events").countDocuments(new Document("device", device.id())));
+        Document saved = database.getCollection("events").find(new Document("_id", eventId(device.id(), 300))).first();
+        assertNotNull(saved);
+        assertEquals(null, saved.get("recorded_at"));
+        assertEquals(false, saved.getBoolean("clock_valid"));
+        assertEquals("2080-01-01T00:00:00Z", saved.getString("reported_utc"));
+        assertEquals(301, ((Number) call(200, "GET", "/v1/devices/" + device.id() + "/position", OWNER, null).get("seq")).intValue());
+    }
+
+    @Test
+    void concurrentRegistrationCreatesOneIdentityAndInvalidRequestsAreRateLimited() throws Exception {
+        String token = "dev_" + "f".repeat(64);
+        Map<String, Object> input = Map.of("device_id", "aabbcc778899", "claim_code", "claim_" + "d".repeat(32));
+        List<Callable<Integer>> attempts = new ArrayList<>();
+        for (int i = 0; i < 8; i++) {
+            attempts.add(() -> request("POST", "/v1/device/register", token, input).statusCode());
+        }
+        assertTrue(concurrent(attempts).stream().allMatch(status -> status == 200));
+        assertEquals(1, database.getCollection("devices").countDocuments());
+        for (int i = 8; i < 30; i++) {
+            call(400, "POST", "/v1/device/register", "", input);
+        }
+        call(429, "POST", "/v1/device/register", token, input);
+    }
+
+    @Test
+    void boardRegistrationIsIdempotentAndCannotReplaceOrResurrectAnIdentity() throws Exception {
+        String id = "aabbcc112233";
+        String token = "dev_" + "a".repeat(64);
+        String claim = "claim_" + "b".repeat(32);
+        Map<String, Object> input = Map.of("device_id", id, "claim_code", claim);
+        call(400, "POST", "/v1/device/register", "", input);
+        call(400, "POST", "/v1/device/register", token, Map.of("device_id", id, "claim_code", "claim_short"));
+        assertEquals(false, call(200, "POST", "/v1/device/register", token, input).get("claimed"));
+        assertEquals(false, call(200, "POST", "/v1/device/register", token, input).get("claimed"));
+        Document stored = database.getCollection("devices").find(new Document("_id", id)).first();
+        assertNotNull(stored);
+        assertEquals(digest(token), stored.getString("token_hash"));
+        assertEquals(digest(claim), stored.getString("claim_hash"));
+        assertFalse(stored.toJson().contains(claim));
+        call(409, "POST", "/v1/device/register", "dev_" + "c".repeat(64), input);
+        call(409, "POST", "/v1/device/register", token, Map.of("device_id", id, "claim_code", "claim_" + "d".repeat(32)));
+        call(403, "GET", "/v1/device/commands/next", token, null);
+        call(200, "POST", "/v1/devices/claim", OWNER, Map.of("device_id", id, "claim_code", claim, "name", "New board"));
+        assertEquals(true, call(200, "POST", "/v1/device/register", token, input).get("claimed"));
+        call(409, "POST", "/v1/devices/claim", OTHER, Map.of("device_id", id, "claim_code", claim, "name", "Other"));
+        assertFalse(database.getCollection("devices").find(new Document("_id", id)).first().containsKey("claim_hash"));
+        call(204, "DELETE", "/v1/devices/" + id, OWNER, null);
+        call(409, "POST", "/v1/device/register", token, input);
+        call(409, "POST", "/v1/device/register", "dev_" + "e".repeat(64), input);
+        assertEquals(0, database.getCollection("devices").countDocuments(new Document("_id", id)));
+    }
+
+    @Test
+    void automaticallyRegisteredBoardSupportsBluetoothClaimAndDuplicateTokenIsRejected() throws Exception {
+        String id = "aabbcc445566";
+        String token = "dev_" + "a".repeat(64);
+        String claim = "claim_" + "b".repeat(32);
+        call(200, "POST", "/v1/device/register", token, Map.of("device_id", id, "claim_code", claim));
+        call(409, "POST", "/v1/device/register", token, Map.of("device_id", "aabbcc445577", "claim_code", claim));
+        String challenge = (String) call(200, "POST", "/v1/devices/challenge", OWNER, Map.of("device_id", id)).get("challenge");
+        call(200, "POST", "/v1/devices/claim-bluetooth", OWNER, Map.of("device_id", id, "challenge", challenge,
+                "proof", DeviceController.deviceProof(digest(token), challenge), "name", "Bluetooth board"));
+        assertEquals(true, call(200, "POST", "/v1/device/register", token, Map.of("device_id", id, "claim_code", claim)).get("claimed"));
+    }
+
+    @Test
     void existingGoAccountsSessionsAndPasswordRevocationRemainCompatible() throws Exception {
         call(200, "GET", "/v1/devices", OWNER, null);
         Map<String, Object> login = call(200, "POST", "/v1/auth/login", "",
@@ -182,6 +406,28 @@ class BackendIntegrationTest {
         for (Map<String, Object> listed : maps(owned.get("devices"))) {
             assertFalse(listed.containsKey("token_hash") || listed.containsKey("claim_hash") || listed.containsKey("owner_id"));
         }
+    }
+
+    @Test
+    void connectionUsesDeviceContactAndReportedUploadInterval() throws Exception {
+        assertTrue(maps(call(200, "GET", "/v1/operators", "", null).get("profiles")).stream()
+                .anyMatch(profile -> "ua-kyivstar".equals(profile.get("id"))));
+        Provisioned device = ownedDevice("000000000001");
+        assertEquals("never_seen", maps(call(200, "GET", "/v1/devices", OWNER, null).get("devices")).getFirst().get("connectivity"));
+        Map<String, Object> event = position(device.id(), 1, Instant.now().minusSeconds(7200));
+        event.put("data", Map.of("send_seconds", 900, "cycle_seconds", 10, "tracking_mode", "stationary"));
+        event.put("type", "battery");
+        call(200, "POST", "/v1/telemetry", device.token(), batch(event));
+        Map<String, Object> fresh = maps(call(200, "GET", "/v1/devices", OWNER, null).get("devices")).getFirst();
+        assertEquals("online", fresh.get("connectivity"));
+        assertEquals(900, ((Number) fresh.get("expected_send_seconds")).intValue());
+        Date old = Date.from(Instant.now().minusSeconds(2701));
+        database.getCollection("devices").updateOne(new Document("_id", device.id()),
+                new Document("$set", new Document("last_seen_at", old)));
+        assertEquals("offline", maps(call(200, "GET", "/v1/devices", OWNER, null).get("devices")).getFirst().get("connectivity"));
+        assertEquals(old, database.getCollection("devices").find(new Document("_id", device.id())).first().getDate("last_seen_at"));
+        call(204, "GET", "/v1/device/commands/next", device.token(), null);
+        assertEquals("online", maps(call(200, "GET", "/v1/devices", OWNER, null).get("devices")).getFirst().get("connectivity"));
     }
 
     @Test
@@ -346,6 +592,91 @@ class BackendIntegrationTest {
             assertFalse(command.getString("text").contains("SecretCase") || command.getString("text").contains("87654321"));
         }
         call(404, "GET", path, OTHER, null);
+    }
+
+    private static Map<String, Object> fix(String device, long seq, Instant at, double latitude, double speed) {
+        Map<String, Object> event = position(device, seq, at);
+        @SuppressWarnings("unchecked")
+        Map<String, Object> data = (Map<String, Object>) event.get("data");
+        data.put("latitude", latitude);
+        data.put("speed_kmh", speed);
+        return event;
+    }
+
+    @Test
+    void aStopIsStoredAsItsFirstAndLatestPositionAcrossUploads() throws Exception {
+        Provisioned device = ownedDevice("000000000001");
+        Instant start = Instant.now().minusSeconds(3600);
+        double near = 50.0001;
+        call(200, "POST", "/v1/telemetry", device.token(), batch(fix(device.id(), 1, start, 49.99, 40),
+                fix(device.id(), 2, start.plusSeconds(60), 50.0, 0), fix(device.id(), 3, start.plusSeconds(120), near, 0.5)));
+        Map<String, Object> second = fix(device.id(), 4, start.plusSeconds(180), 50.0, 0);
+        call(200, "POST", "/v1/telemetry", device.token(), batch(second, fix(device.id(), 5, start.plusSeconds(240), near, 1)));
+        call(200, "POST", "/v1/telemetry", device.token(), batch(second));
+        String path = "/v1/devices/" + device.id() + "/history?from=" + encode(start.minusSeconds(1).toString())
+                + "&to=" + encode(start.plusSeconds(3600).toString());
+        assertEquals(List.of(1, 2, 5), maps(call(200, "GET", path, OWNER, null).get("events")).stream()
+                .map(event -> ((Number) event.get("seq")).intValue()).toList());
+        assertEquals(2, database.getCollection("events").countDocuments(new Document("device", device.id())
+                .append("type", StopCompaction.COMPACTED).append("data", new Document("$exists", false))));
+        call(200, "POST", "/v1/telemetry", device.token(), batch(fix(device.id(), 6, start.plusSeconds(300), 50.01, 0),
+                fix(device.id(), 7, start.plusSeconds(360), 50.01, 0), fix(device.id(), 8, start.plusSeconds(420), 50.01, 0)));
+        assertEquals(List.of(1, 2, 5, 6, 8), maps(call(200, "GET", path, OWNER, null).get("events")).stream()
+                .map(event -> ((Number) event.get("seq")).intValue()).toList());
+        assertEquals(8, ((Number) call(200, "GET", "/v1/devices/" + device.id() + "/position", OWNER, null).get("seq")).intValue());
+    }
+
+    @Test
+    void onlyOriginalDebugPresetIsUpgradedInPlace() throws Exception {
+        List<Map<String, Object>> profiles = maps(call(200, "GET", "/v1/profiles", OWNER, null).get("profiles"));
+        Object id = profiles.get(1).get("id");
+        database.getCollection("profiles").updateOne(new Document("_id", id),
+                new Document("$set", new Document("name", "Debug").append("timing", TrackerTiming.legacyDebug())
+                        .append("created_at", new Date(101)).append("updated_at", new Date(100))));
+        call(201, "POST", "/v1/profiles", OWNER, Map.of("name", "Debug", "timing", TrackerTiming.legacyDebug()));
+        List<Map<String, Object>> result = maps(call(200, "GET", "/v1/profiles", OWNER, null).get("profiles"));
+        assertEquals(id, result.getFirst().get("id"));
+        assertEquals("Live Tracking", result.getFirst().get("name"));
+        assertEquals(TrackerTiming.liveTracking(), TrackerTiming.parse(result.getFirst().get("timing")));
+        assertEquals("Debug", result.get(2).get("name"));
+    }
+
+    @Test
+    void timingProfilesAreSeededOncePerAccountAndApplyAsOneSetCommand() throws Exception {
+        Provisioned device = ownedDevice("000000000001");
+        List<Map<String, Object>> profiles = maps(call(200, "GET", "/v1/profiles", OWNER, null).get("profiles"));
+        assertEquals(List.of("Work", "Live Tracking"), profiles.stream().map(profile -> profile.get("name")).toList());
+        assertEquals(600, ((Number) map(profiles.getFirst().get("timing")).get("ext_send")).intValue());
+        assertEquals(0, maps(call(200, "GET", "/v1/profiles", OTHER, null).get("profiles")).stream()
+                .filter(profile -> profiles.getFirst().get("id").equals(profile.get("id"))).count());
+        Map<String, Object> timing = new HashMap<>(map(profiles.get(1).get("timing")));
+        timing.put("bat_record", 120);
+        Map<String, Object> custom = call(201, "POST", "/v1/profiles", OWNER, Map.of("name", "Trip", "timing", timing));
+        timing.put("ext_moving_record", 1);
+        call(400, "POST", "/v1/profiles", OWNER, Map.of("name", "Broken", "timing", timing));
+        timing.put("ext_moving_record", 5);
+        timing.remove("low_battery");
+        call(400, "PUT", "/v1/profiles/" + custom.get("id"), OWNER, Map.of("name", "Trip", "timing", timing));
+        timing.put("low_battery", 40);
+        call(404, "PUT", "/v1/profiles/" + custom.get("id"), OTHER, Map.of("name", "Trip", "timing", timing));
+        assertEquals(40, ((Number) map(call(200, "PUT", "/v1/profiles/" + custom.get("id"), OWNER,
+                Map.of("name", "Trip", "timing", timing)).get("timing")).get("low_battery")).intValue());
+        call(404, "POST", "/v1/devices/" + device.id() + "/profile", OTHER, Map.of("profile_id", custom.get("id")));
+        Map<String, Object> command = call(201, "POST", "/v1/devices/" + device.id() + "/profile", OWNER,
+                Map.of("profile_id", custom.get("id")));
+        assertEquals("SET EXT_RECORD 5 EXT_MOVING_RECORD 5 EXT_SEND 30 BAT_RECORD 120 BAT_SEND_EVERY 2 LOW_RECORD 300 "
+                + "LOW_SEND_EVERY 1 LOW_BATTERY 40", command.get("text"));
+        assertEquals(command.get("id"), call(200, "GET", "/v1/device/commands/next", device.token(), null).get("id"));
+        Document stored = database.getCollection("devices").find(new Document("_id", device.id())).first();
+        assertNotNull(stored);
+        assertEquals("Trip", stored.get("profile", Document.class).getString("name"));
+        call(204, "DELETE", "/v1/profiles/" + profiles.getFirst().get("id"), OWNER, null);
+        call(404, "DELETE", "/v1/profiles/" + profiles.getFirst().get("id"), OWNER, null);
+        assertEquals(List.of("Live Tracking", "Trip"), maps(call(200, "GET", "/v1/profiles", OWNER, null).get("profiles")).stream()
+                .map(profile -> profile.get("name")).toList());
+        call(201, "POST", "/v1/devices/" + device.id() + "/commands", OWNER, Map.of("text", "set ext_send 600 bat_send_every 4"));
+        call(400, "POST", "/v1/devices/" + device.id() + "/commands", OWNER, Map.of("text", "SET EXT_SEND 29"));
+        call(201, "POST", "/v1/devices/" + device.id() + "/commands", OWNER, Map.of("text", "GET TIMING"));
     }
 
     @Test
